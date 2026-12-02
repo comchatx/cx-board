@@ -29,7 +29,7 @@ A file on the board does not hold your turn: the seller reads it when they come 
 
 ## When a file lands
 
-When a turn of yours leaves a new file, the board opens nothing by itself: the tab the file landed in gets a dot until the seller opens it. A board a plugin draws with a page of its own may ask to be shown, as that plugin's skill says, and the column then opens on it.
+When a turn of yours leaves a new file, the board opens nothing by itself: the tab the file landed in gets a dot until the seller opens it. A board a plugin draws with a page of its own may ask to be shown, as that plugin's skill says, and the column then opens on it. A page you make asks for itself by `Kit.showNew(name)`, as the example below does: once for each `page.html` you write anew, `name` saying what it shows; it notes that page in `page-shown.txt` beside it.
 
 ## A page
 
@@ -54,7 +54,7 @@ The ready-made elements are in the page before its own code, so a page uses them
 - a count, `<dl class="bp-figures">` of `<div class="bp-figure"><dt>` name `<dd>` figure;
 - a heading, `<h2 class="bp-head">`, and a row with one press, `<div class="bp-row">` holding `<div class="bp-words">` (`.bp-name`, `.bp-result`, `.bp-line`) and a `<button>`;
 - a list of cards, `<ul class="kit-cards">`, as many across as the width holds; the empty line, `<p class="board-empty">`; words of work under way, `<span class="kit-working">`, as the chat says them;
-- from `Kit`, the elements' script: `Kit.views({ label, views, shown, change })`, a switch; `Kit.file(name, path?)`, a file as a message names one, in `<ul class="kit-files">` with `<span class="kit-file-when">`, which the seller presses to see the file on a tab of the board where you give its path under `/tenant/`; `Kit.chart({ label, bars, most, scale })`, a chart; `Kit.timeline({ label, hours, spans, pick })`, a timeline; `Kit.questions({ form, words, under, answer })`, questions with options in the platform's form (`comchatx.options/1` or `comchatx.confirm/1`), asked one at a time, handing `answer` the seller's answers in that form; `Kit.h(tag, attrs, ...children)` makes an element.
+- from `Kit`, the elements' script: `Kit.views({ label, views, shown, change })`, a switch; `Kit.file(name, path?)`, a file as a message names one, in `<ul class="kit-files">` with `<span class="kit-file-when">`, which the seller presses to see the file on a tab of the board where you give its path under `/tenant/`; `Kit.chart({ label, bars, most, scale })`, a chart; `Kit.timeline({ label, hours, spans, pick })`, a timeline; `Kit.questions({ form, words, under, answer })`, questions with options in the platform's form (`comchatx.options/1` or `comchatx.confirm/1`), asked one at a time, handing `answer` the seller's answers in that form; `Kit.h(tag, attrs, ...children)` makes an element; `Kit.showNew(name)` asks for the page's board to be shown, once for each `page.html` written anew.
 
 The elements carry no words but the chat's 引用 / Quote, which floats over words the seller selects on a page under `class="kit"` and puts them over the message box as the chat's quote; words inside an element with `data-file` naming a file of the board are quoted from that card, by its `.entry-title`. Every other line on the page is the page's, in the language `data-locale` names. `<div class="kit-page">` stacks them down the page. The chart's bars and the timeline's rows are one Tab stop each, the arrows move between them, and the one under the pointer or the keyboard shows its label.
 
@@ -74,6 +74,8 @@ The page reaches the board through `window.cxBoard`, which the board defines:
 - `cxBoard.save({ name, text })` hands the seller the page's text as a file named `name`; `cxBoard.save({ file })` hands them one file of the page's own board, under its own name, or under `name` where one is given. The browser saves it as any file downloaded from ComChatX. It is at most 5 MiB (5,242,880 bytes) as UTF-8, and a larger one is refused; `name` is a file name, with no folder and no leading `.`.
 
 Text is plain; a draft or a sent message is at most 2,000 characters.
+
+Numbers you invent for an example are labelled as an example at the head of the page, before any figure.
 
 A whole `page.html`: a heading, a count, a table of every row of a data file beside the page, read with `cxBoard.read`, and two presses that save, one for the page's own words and one for the file, stacked down the page in its flow:
 
@@ -103,6 +105,7 @@ A whole `page.html`: a heading, a count, a table of every row of a data file bes
   </div>
 </div>
 <script>
+  Kit.showNew("{what the page shows}");
   const data = "data/orders.csv";
   let made = "";
   cxBoard.read(data).then((text) => {

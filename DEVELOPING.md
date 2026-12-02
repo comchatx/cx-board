@@ -10,9 +10,17 @@ pi install npm:@comchatx/cx-board
 
 `Kit.views` draws the product's choice (`src/web/forms.ts` and `src/web/site/forms.css` in ComChatX): one track on `--wash`, the view shown on one pill on `--held`, with `--raised` where the platform hands no `--held`, sliding in 120 ms and still under reduced motion. A `shown` that none of the views is selects none and draws no pill, as 0.3.12 did, and `change` still hears it. `Kit.file` draws the chat's file mark (`src/web/board-files.ts` in ComChatX): the kind's mark from the path's last part where a path is given, else from the name, giving way to the board's mark under the pointer or the keyboard where a press opens it. `test/kit-dom.test.ts` holds the structure, the selection, the callback and the rules as written; happy-dom draws no layout and resolves no `:hover` or nested `var()` fallback, so where the pill lands and how the marks swap are not witnessed there.
 
+The file mark is two copies of one drawing: `MARKS` and `BOARD` in `kit/kit.js` and the same in ComChatX's `src/web/board-files.ts`. One source would need a change to the platform: the kit reaches a page inlined from the computer's installed package (ComChatX `src/sandbox/steward/board.ts`, `src/platform/pages-proxy.ts`), and the page, in a frame of no origin, has nothing of the product's but `cxBoard`, whose `context` carries no marks. So the two change together, in a pull request on each side.
+
 ## The kit's 引用
 
 The kit's 引用 does not check that the seller's own press on it is what asked: a script on the page can ask by it, as it can by `cxBoard.quote` itself, and what that can cause is a quote over the message box, never a message sent, the platform holding the press (`no_press`).
+
+引用 is placed when the pointer's button comes up, and on `selectionchange` only while no button is down, so it never stands under a drag: on a table's first row there is no room above it, and a drag onto it ran the selection to the end of the page's body, past the viewer's own script. A drag that ends outside the page's frame leaves no float until the next press there; nothing more is built for it.
+
+## A page that asks once
+
+`Kit.showNew(name)` asks for the page's board once for each `page.html` written anew, since the page loads again at every visit to the app and the board's door forgets the names it was shown for at a reload. It compares `page.html`'s `modified` from `cxBoard.list` with the one it noted in `page-shown.txt` of the page's own board, and notes it before it asks. The door decides the rest as it does for any page: where another board stands open on an ask the seller has not pressed, the ask is refused and the tab gets a dot.
 
 ## A document read whole
 
