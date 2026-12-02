@@ -399,3 +399,29 @@ it("draws nothing over a selection on a page that does not take the kit by its c
   await settle(window);
   expect(document.querySelector(".kit-quote-pick")).toBeNull();
 });
+
+it("asks for the page's board once for each page.html written anew, noting it in a file of the page's own board", async () => {
+  const { window, load } = page("", "kit");
+  const files = new Map<string, string>(), shown: string[] = [];
+  let modified = 1_000;
+  (window as unknown as { cxBoard: unknown }).cxBoard = {
+    list: async () => [{ file: "page.html", modified, size: 10 }, ...[...files.keys()].map((file) => ({ file, modified: 1, size: 1 }))],
+    read: async (file: string) => { if (!files.has(file)) throw new Error("not_found"); return files.get(file)!; },
+    write: async (file: string, text: string) => { files.set(file, text); return { file, modified: 2, size: text.length }; },
+    show: async (name: string) => { shown.push(name); },
+  };
+  const Kit = load() as unknown as { showNew: (name: string) => Promise<void> };
+  await Kit.showNew("Stock board");
+  expect(shown).toEqual(["Stock board"]);
+  expect(files.get("page-shown.txt")).toBe("1000");
+  // The same page loaded again, at the next visit: no ask.
+  await Kit.showNew("Stock board");
+  expect(shown).toEqual(["Stock board"]);
+  // cx wrote the page again: one ask.
+  modified = 2_000;
+  await Kit.showNew("Stock board");
+  expect(shown).toEqual(["Stock board", "Stock board"]);
+  // A board that refuses leaves the page where it is, and nothing is thrown.
+  (window as unknown as { cxBoard: { list: () => Promise<never> } }).cxBoard.list = async () => { throw new Error("unavailable"); };
+  await expect(Kit.showNew("Stock board")).resolves.toBeUndefined();
+});
