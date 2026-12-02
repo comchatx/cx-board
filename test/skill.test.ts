@@ -125,3 +125,9 @@ it("states a card's urgency as one fact of its front matter, three levels, and n
   expect(skill).toContain("`Kit.questions({ form, words, under, answer })`, questions with options in the platform's form (`comchatx.options/1` or `comchatx.confirm/1`)");
   for (const rule of ["when something is urgent", "use level", "should be urgent"]) expect(skill, rule).not.toContain(rule);
 });
+
+it("tells cx that a page it makes asks for itself once by Kit.showNew, as the example's last line does, and that invented numbers are said to be an example at the page's head", () => {
+  expect(skill).toContain("A page you make asks for itself by `Kit.showNew(name)`, as the example below does: once for each `page.html` you write anew");
+  expect(skill).toContain('cxBoard.save({ file: data });\n  Kit.showNew("{what the page shows}");\n</script>');
+  expect(skill).toContain("Numbers you invent for an example are labelled as an example at the head of the page, before any figure.");
+});

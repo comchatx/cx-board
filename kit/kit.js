@@ -289,7 +289,12 @@
       pick.hidden = true;
       void board.quote(given).catch(() => {});
     });
-    document.addEventListener("selectionchange", () => { put = false; requestAnimationFrame(place); });
+    // A drag is answered at its end: while a button is down the float stands nowhere, so it is never under the pointer to draw the
+    // selection onto it, past the page's own script at the end of its body.
+    let held = false;
+    document.addEventListener("pointerdown", (event) => { if (event.target === pick || pick.contains(event.target)) return; held = true; pick.hidden = true; });
+    for (const end of ["pointerup", "pointercancel"]) document.addEventListener(end, () => { if (!held) return; held = false; put = false; requestAnimationFrame(place); });
+    document.addEventListener("selectionchange", () => { put = false; if (!held) requestAnimationFrame(place); });
     document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !pick.hidden) { put = true; pick.hidden = true; } });
     addEventListener("scroll", () => { if (!pick.hidden) place(); }, { passive: true, capture: true });
     addEventListener("resize", () => { if (!pick.hidden) place(); });
@@ -297,8 +302,24 @@
   }
   if (typeof window.cxBoard?.quote === "function") quotePick(window.cxBoard);
 
+  /**
+   * The page asks for its board to be shown once for each `page.html` written anew, by `name`: a page loads at every visit to the app,
+   * so the time of the `page.html` it last asked for is noted in `SHOWN`, a file of its own board, and a page as it was asks no more.
+   * The board's own door bounds the ask as it bounds any page's.
+   */
+  const SHOWN = "page-shown.txt";
+  const showNew = async (name) => {
+    const board = window.cxBoard;
+    try {
+      const page = (await board.list()).find((one) => one.file === "page.html");
+      if (page === undefined || (await board.read(SHOWN).catch(() => "")).trim() === String(page.modified)) return;
+      await board.write(SHOWN, String(page.modified));
+      await board.show(name);
+    } catch { /* a board that cannot list, write or show leaves the page where it is */ }
+  };
+
   window.Kit = Object.freeze({
     get lang() { return zh() ? "zh" : "en"; },
-    h, icon, chart, timeline, views, file, questions,
+    h, icon, chart, timeline, views, file, questions, showNew,
   });
 })();
