@@ -105,7 +105,6 @@ A whole `page.html`: a heading, a count, a table of every row of a data file bes
   </div>
 </div>
 <script>
-  Kit.showNew("{what the page shows}");
   const data = "data/orders.csv";
   let made = "";
   cxBoard.read(data).then((text) => {
@@ -118,6 +117,7 @@ A whole `page.html`: a heading, a count, a table of every row of a data file bes
   });
   document.getElementById("save-made").onclick = () => cxBoard.save({ name: "count.csv", text: made });
   document.getElementById("save-file").onclick = () => cxBoard.save({ file: data });
+  Kit.showNew("{what the page shows}");
 </script>
 </body>
 </html>
