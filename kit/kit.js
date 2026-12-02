@@ -289,7 +289,12 @@
       pick.hidden = true;
       void board.quote(given).catch(() => {});
     });
-    document.addEventListener("selectionchange", () => { put = false; requestAnimationFrame(place); });
+    // A drag is answered at its end: while a button is down the float stands nowhere, so it is never under the pointer to draw the
+    // selection onto it, past the page's own script at the end of its body.
+    let held = false;
+    document.addEventListener("pointerdown", (event) => { if (event.target === pick || pick.contains(event.target)) return; held = true; pick.hidden = true; });
+    for (const end of ["pointerup", "pointercancel"]) document.addEventListener(end, () => { if (!held) return; held = false; put = false; requestAnimationFrame(place); });
+    document.addEventListener("selectionchange", () => { put = false; if (!held) requestAnimationFrame(place); });
     document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !pick.hidden) { put = true; pick.hidden = true; } });
     addEventListener("scroll", () => { if (!pick.hidden) place(); }, { passive: true, capture: true });
     addEventListener("resize", () => { if (!pick.hidden) place(); });
