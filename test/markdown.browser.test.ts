@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { launch } from "./browser.js";
+import { LAUNCH_MS, launch } from "./browser.js";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
@@ -16,7 +16,7 @@ const VALUES = ":root { --ground: rgb(250, 248, 243); --ink: rgb(30, 30, 30); --
 const REPORT = "<h2>Returns</h2><p>See <a href=\"https://example.invalid/\">the seller page</a> and <code>Material</code>.</p><table><thead><tr><th>Reason</th><th>Count</th></tr></thead><tbody><tr><td>Thin</td><td>9</td></tr><tr><td>Colour</td><td>6</td></tr></tbody></table>";
 
 let browser: Browser;
-beforeAll(async () => { browser = await launch(); });
+beforeAll(async () => { browser = await launch(); }, LAUNCH_MS);
 afterAll(async () => { await browser?.close(); });
 
 /** The viewer as the board draws it, at a width and in a theme, handed `REPORT` as the board's pipeline would draw it. */

@@ -43,3 +43,7 @@ export async function drawn(browser: Browser, path: string, locale = "en"): Prom
 }
 
 export const launch = (): Promise<Browser> => chromium.launch({ channel: "chrome" });
+
+// The CI runner's Chrome took 5.6 to 7.7 s to start in nine timed starts, three files starting it at once, and past vitest's default
+// 10 s hook limit in some runs; a hook that starts it is given this.
+export const LAUNCH_MS = 30_000;
