@@ -13,7 +13,7 @@ const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const CSV = "sku,stock\nB0A1,40\nB0A2,12\nB0A3,7\n";
 
 let browser: Browser;
-beforeAll(async () => { browser = await launch(); });
+beforeAll(async () => { browser = await launch(); }, 60_000);
 afterAll(async () => { await browser?.close(); });
 
 /** The table viewer handed `CSV`, under a board whose chat takes a quote; `window.quoted` lists what 引用 put over the message box. */

@@ -5,7 +5,7 @@ import { drawn, launch } from "./browser.js";
 import { pdfFile } from "./pdf-file.js";
 
 let browser: Browser;
-beforeAll(async () => { browser = await launch(); });
+beforeAll(async () => { browser = await launch(); }, 60_000);
 afterAll(async () => { await browser?.close(); });
 
 /** How many of a drawn page's pixels are not white: words drawn, or none. */

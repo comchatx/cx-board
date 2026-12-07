@@ -42,4 +42,9 @@ export async function drawn(browser: Browser, path: string, locale = "en"): Prom
   return { page, frame, asked, errors, hand };
 }
 
-export const launch = (): Promise<Browser> => chromium.launch({ channel: "chrome" });
+export const launch = async (): Promise<Browser> => {
+  const started = performance.now();
+  const browser = await chromium.launch({ channel: "chrome" });
+  console.log(`chrome started in ${Math.round(performance.now() - started)} ms`);
+  return browser;
+};

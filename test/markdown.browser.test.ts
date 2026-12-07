@@ -16,7 +16,7 @@ const VALUES = ":root { --ground: rgb(250, 248, 243); --ink: rgb(30, 30, 30); --
 const REPORT = "<h2>Returns</h2><p>See <a href=\"https://example.invalid/\">the seller page</a> and <code>Material</code>.</p><table><thead><tr><th>Reason</th><th>Count</th></tr></thead><tbody><tr><td>Thin</td><td>9</td></tr><tr><td>Colour</td><td>6</td></tr></tbody></table>";
 
 let browser: Browser;
-beforeAll(async () => { browser = await launch(); });
+beforeAll(async () => { browser = await launch(); }, 60_000);
 afterAll(async () => { await browser?.close(); });
 
 /** The viewer as the board draws it, at a width and in a theme, handed `REPORT` as the board's pipeline would draw it. */
