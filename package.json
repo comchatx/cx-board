@@ -1,6 +1,6 @@
 {
   "name": "@comchatx/cx-board",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Keeps cx's reports and drafts on a board beside the chat.",
   "license": "MIT",
   "author": "ComChatX",
@@ -17,6 +17,9 @@
   "pi": {
     "skills": [
       "./skills"
+    ],
+    "prompts": [
+      "./prompts"
     ]
   },
   "files": [
@@ -24,6 +27,7 @@
     "kit",
     "viewers",
     "!viewers/src",
+    "prompts",
     "README.zh-CN.md"
   ],
   "scripts": {
@@ -102,7 +106,18 @@
         "page": "viewers/pdf.html",
         "bytes": true
       }
-    ]
+    ],
+    "prompts": {
+      "competitor-board": {
+        "zh": "分析【ASIN】的主要竞品，把分析放到看板上"
+      },
+      "tab-per-market": {
+        "zh": "按我开店的每个站点在看板上各加一页，以后各站的报告放到对应页里"
+      },
+      "weekly-table": {
+        "zh": "把我店铺这周的销售、广告和库存做成一张表放到看板上"
+      }
+    }
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "1.5.2",

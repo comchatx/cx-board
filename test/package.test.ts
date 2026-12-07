@@ -27,7 +27,7 @@ it("the pinned pi lists the package's skills as its manifest names them, with no
   await loader.reload();
   const { skills, diagnostics } = loader.getSkills();
   expect(diagnostics).toEqual([]);
-  expect(manifest.pi).toEqual({ skills: ["./skills"] });
+  expect(manifest.pi).toEqual({ skills: ["./skills"], prompts: ["./prompts"] });
   // The Plugins page names a package's skills from its `comchatx` field alone.
   expect(skills.map((skill) => skill.name).sort()).toEqual(Object.keys(manifest.comchatx.skills).sort());
   for (const skill of skills) expect(skill.description.trim(), skill.name).not.toBe("");
@@ -38,8 +38,8 @@ it("ships its skills, the page's elements, its viewers, its README in English an
   const answer = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: ROOT, encoding: "utf8" })) as { files: { path: string }[] }[] | Record<string, { files: { path: string }[] }>;
   const packed = Array.isArray(answer) ? answer : Object.values(answer);
   const skills = walk(join(ROOT, "skills")).map((path) => relative(ROOT, path));
-  expect(packed[0]!.files.map((file) => file.path).sort()).toEqual(["LICENSE", "README.md", "README.zh-CN.md", "package.json", "kit/kit.css", "kit/kit.js", "kit/theme.json", "kit/licences/github-markdown-css.txt", "viewers/markdown.html", "viewers/picture.html", "viewers/table.html", "viewers/word.html", "viewers/sheet.html", "viewers/pdf.html", "viewers/licences/mammoth.txt", "viewers/licences/sheetjs.txt", "viewers/licences/pdfjs-dist.txt", "viewers/licences/pdfjs-dist-cmaps.txt", ...skills].sort());
-  expect(manifest.files).toEqual(["skills", "kit", "viewers", "!viewers/src", "README.zh-CN.md"]);
+  expect(packed[0]!.files.map((file) => file.path).sort()).toEqual(["LICENSE", "README.md", "README.zh-CN.md", "package.json", "prompts/competitor-board.md", "prompts/tab-per-market.md", "prompts/weekly-table.md", "kit/kit.css", "kit/kit.js", "kit/theme.json", "kit/licences/github-markdown-css.txt", "viewers/markdown.html", "viewers/picture.html", "viewers/table.html", "viewers/word.html", "viewers/sheet.html", "viewers/pdf.html", "viewers/licences/mammoth.txt", "viewers/licences/sheetjs.txt", "viewers/licences/pdfjs-dist.txt", "viewers/licences/pdfjs-dist-cmaps.txt", ...skills].sort());
+  expect(manifest.files).toEqual(["skills", "kit", "viewers", "!viewers/src", "prompts", "README.zh-CN.md"]);
 });
 
 it("the card's name is comchatx.name, the one signed on 2026-11-11", () => {
