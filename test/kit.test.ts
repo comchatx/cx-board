@@ -89,8 +89,8 @@ it("reads only the theme's names the platform sets on the page's root, each of t
   for (const name of github) read.delete(name);
   // What the kit sets is its own: GitHub's colours in each theme, and the ring colour GitHub's files name and never set.
   expect([...set].filter((name) => !/^--gh-\d+$/.test(name))).toEqual(["--borderColor-accent-emphasis"]);
-  // Two values the platform hands a page that the kit draws nothing in.
-  const unread = ["--warn", "--size-display"];
+  // Three values the platform hands a page that the kit draws nothing in.
+  const unread = ["--warn", "--settled", "--size-display"];
   // The chart and the timeline set their own place on each bar, span and hour, and the views their pill's, in the element's style.
   const own = new Set([...js.matchAll(/(--[\w-]+):\$\{/g)].map((match) => match[1]!));
   expect([...own].sort()).toEqual(["--at", "--from", "--kit-w", "--kit-x", "--to", "--v"]);
@@ -99,6 +99,13 @@ it("reads only the theme's names the platform sets on the page's root, each of t
   for (const meaning of Object.values(theme)) expect(meaning.trim()).not.toBe("");
   expect(js).not.toContain("getPropertyValue");
   expect(js).not.toContain("var(--");
+});
+
+it("names the settled mark beside the warning, in the platform's order, as a mark on a card that the kit draws nothing in", () => {
+  expect(names.slice(names.indexOf("--warn"), names.indexOf("--warn") + 2)).toEqual(["--warn", "--settled"]);
+  expect(theme["--settled"]).toContain("met and dealt with");
+  expect(theme["--settled"]).toContain("The kit draws nothing in it; a page may.");
+  expect(css).not.toContain("var(--settled");
 });
 
 it("says work under way as the chat does: a light of --ink passing along --live, which a page under an older platform draws as --quiet, still where motion or forced colours are asked", () => {
