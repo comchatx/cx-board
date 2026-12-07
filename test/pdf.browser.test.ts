@@ -1,11 +1,11 @@
 /// <reference lib="dom" />
 import type { Browser } from "playwright-core";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { drawn, launch } from "./browser.js";
+import { drawn, LAUNCH_MS, launch } from "./browser.js";
 import { pdfFile } from "./pdf-file.js";
 
 let browser: Browser;
-beforeAll(async () => { browser = await launch(); }, 60_000);
+beforeAll(async () => { browser = await launch(); }, LAUNCH_MS);
 afterAll(async () => { await browser?.close(); });
 
 /** How many of a drawn page's pixels are not white: words drawn, or none. */

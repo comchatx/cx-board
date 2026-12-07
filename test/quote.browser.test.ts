@@ -6,14 +6,14 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { launch } from "./browser.js";
+import { LAUNCH_MS, launch } from "./browser.js";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const CSV = "sku,stock\nB0A1,40\nB0A2,12\nB0A3,7\n";
 
 let browser: Browser;
-beforeAll(async () => { browser = await launch(); }, 60_000);
+beforeAll(async () => { browser = await launch(); }, LAUNCH_MS);
 afterAll(async () => { await browser?.close(); });
 
 /** The table viewer handed `CSV`, under a board whose chat takes a quote; `window.quoted` lists what 引用 put over the message box. */
