@@ -35,7 +35,7 @@ it("tells cx how a page is written: page.html at the board's top, drawn in a fra
     "The board passes the page its theme and language on `<html>`, as `data-theme` (`light` or `dark`) and `data-locale` (`zh` or `en`).",
     "`cxBoard.context` is `{ theme: \"light\" | \"dark\", locale: \"zh\" | \"en\", width, quote }`",
     "for a page the board drew for one file of its tab, `opened`, `{ tab, file }`, from the page's start",
-    "`cxBoard.rows({ after, n })` answers `{ rows, next }`", "each `{ file, modified, text }`. `text` is the whole file for a Markdown file of at most 32 KiB", "Every part of one series is one state of the tab: no file twice, none skipped.", "`rows` rejects `changed`: the page drops the parts it holds, keeps what it drew, and reads again at its next `files`",
+    "`cxBoard.rows({ after, n })` answers `{ rows, next }`", "gives the tab's files, those in its folders at any depth among them, newest first by when each was last written", "each `{ file, modified, text }`. `text` is the whole file for a Markdown file of at most 32 KiB", "Every part of one series is one state of the tab: no file twice, none skipped.", "`rows` rejects `changed`: the page drops the parts it holds, keeps what it drew, and reads again at its next `files`",
     "a `rows` asked when `cxBoard.on(\"files\", fn)` hears a change answers the board after that change",
     "`cxBoard.quote({ text, card, title, whole })` puts words the page shows over the message box as the chat's quote, at the seller's press, and sends nothing",
     "The elements carry no words but the chat's 引用 / Quote",
