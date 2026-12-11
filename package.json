@@ -27,6 +27,7 @@
     "kit",
     "viewers",
     "!viewers/src",
+    "film",
     "prompts",
     "README.zh-CN.md"
   ],
@@ -51,6 +52,9 @@
     },
     "section": "extensions",
     "order": 110,
+    "film": {
+      "page": "film/index.html"
+    },
     "skills": {
       "cx-board": {
         "about": {
