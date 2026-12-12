@@ -24,6 +24,8 @@ const WORDS = {
 } as const;
 /** The feature card's three boxes, the film frame's 9 by 8 at the card's width. */
 const WIDTHS = [454, 340, 270] as const;
+/** Where a film is served when it is opened with a query of the frame's, as `?at=`. */
+const PLACE = "https://film.test";
 
 type Film = { readonly page: Page; readonly asked: readonly string[] };
 
@@ -31,19 +33,24 @@ let browser: Browser;
 beforeAll(async () => { browser = await launch(); }, LAUNCH_MS);
 afterAll(async () => { await browser?.close(); });
 
-/** The film at a box's width, in a language, with motion or without; `tell` changes what the card says to it. */
-async function film(width: number, locale: "zh" | "en", reducedMotion: "reduce" | "no-preference" = "no-preference"): Promise<Film> {
+/** The film at a box's width, in a language, with motion or without, opened with `query` if one is given and with its fonts in
+    `late` ms after the page's first drawing, as a font the page fetches comes; `tell` changes what the card says to it. */
+async function film(width: number, locale: "zh" | "en", reducedMotion: "reduce" | "no-preference" = "no-preference", query = "", late = 0): Promise<Film> {
   const page = await browser.newPage({ viewport: { width, height: Math.round((width * 8) / 9) }, reducedMotion });
   const asked: string[] = [];
-  page.on("request", (request) => { if (request.url() !== "about:blank") asked.push(request.url()); });
+  page.on("request", (request) => { if (request.url() !== "about:blank" && !request.url().startsWith(PLACE)) asked.push(request.url()); });
   const board = `document.documentElement.dataset.theme = "light"; document.documentElement.dataset.locale = ${JSON.stringify(locale)};
     const hearing = []; let context = Object.freeze({ theme: "light", locale: ${JSON.stringify(locale)}, words: Object.freeze(${JSON.stringify(WORDS[locale])}), shown: true });
     Object.defineProperty(window, "cxBoard", { value: Object.freeze({ get context() { return context; }, on(name, listener) { if (name === "context") hearing.push(listener); } }) });
-    window.tell = (more) => { context = Object.freeze({ ...context, ...more }); for (const one of hearing) one(context); };`;
+    window.tell = (more) => { context = Object.freeze({ ...context, ...more }); for (const one of hearing) one(context); };
+    if (${late} > 0) { const ready = document.fonts.ready; Object.defineProperty(document.fonts, "ready", { value: new Promise((done) => setTimeout(() => ready.then(done), ${late})) }); }`;
   const head = `<meta http-equiv="content-security-policy" content="${POLICY}"><style>${VALUES}</style><script>${board}</script>`
     + `<style>${read("test/film-frame/frame.css")}</style><script>${read("test/film-frame/frame.js")}</script>`;
-  await page.setContent(read("film/index.html").replace(/^<!doctype html>\s*/i, (doctype) => doctype + head));
+  const html = read("film/index.html").replace(/^<!doctype html>\s*/i, (doctype) => doctype + head);
+  if (query === "") await page.setContent(html);
+  else { await page.route(`${PLACE}/**`, (route) => route.fulfill({ contentType: "text/html", body: html })); await page.goto(`${PLACE}/${query}`); }
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => new Promise(requestAnimationFrame));
   return { page, asked };
 }
 
@@ -109,6 +116,28 @@ it("stands on its one still under reduced motion", async () => {
   await page.waitForTimeout(600);
   expect([await page.evaluate(() => document.documentElement.classList.contains("is-still")), first, await clock(page)]).toEqual([true, still, still]);
   await page.close();
+});
+
+it("holds a moment with its pointer under the sentence's last line, off its words, where the playing film draws that moment, its fonts coming after its first drawing", async () => {
+  // The pointer's box against the sentence's lines in the box, as drawn; the playing film is stopped and drawn at the held second.
+  const place = (page: Page) => page.evaluate(() => {
+    const pointer = document.querySelector(".fb-pointer")!.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector(".fb-ask")!);
+    const lines = [...range.getClientRects()].filter((line) => line.width > 0);
+    const onWord = lines.some((line) => pointer.left < line.right && pointer.right > line.left && pointer.top < line.bottom && pointer.bottom > line.top);
+    return { at: [Math.round(pointer.left), Math.round(pointer.top)], under: pointer.top >= Math.max(...lines.map((line) => line.bottom)) - 1, onWord };
+  });
+  const held = await film(270, "en", "no-preference", "?at=3.45", 300);
+  const standing = await place(held.page);
+  const playing = await film(270, "en", "no-preference", "", 300);
+  await playing.page.evaluate(() => (window as unknown as { tell: (more: object) => void }).tell({ shown: false }));
+  await playing.page.evaluate(() => { const film = (window as unknown as { FILM: { render: (u: number) => void } }).FILM; film.render(3.45); film.render(3.45); });
+  const drawn = await place(playing.page);
+  expect([held.page.url(), standing.under, standing.onWord]).toEqual([`${PLACE}/?at=3.45`, true, false]);
+  expect(standing).toEqual(drawn);
+  await held.page.close();
+  await playing.page.close();
 });
 
 it("stops while the card says it is out of sight, and goes on from where it stopped", async () => {

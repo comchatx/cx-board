@@ -4,7 +4,8 @@
 //   The window: this file puts it first in the body (frame.css 4), so a film draws nothing of it and puts its stage after it.
 //   It loops. It stops while the card says it is out of sight and goes on from where it stopped. Under reduced motion it holds its
 //   still. It has no key of its own, and a pointer or the keyboard on the page does not pause it (ruled 2026-10-26 and 2026-11-02).
-//   A film may name a moment of its own to hold (`hold`).
+//   A film may name a moment of its own to hold (`hold`). A frame that stands (the still, or a held moment) is drawn a second time
+//   once the fonts are in, told to measure again, so it stands as a playing film's frame at that second.
 // The language and the theme are the ones the frame marks the root with (data-locale, data-theme), and the card draws the ground.
 window.Film = (() => {
   "use strict";
@@ -30,16 +31,16 @@ window.Film = (() => {
   if (document.body) place();
   else document.addEventListener("DOMContentLoaded", place, { once: true });
 
-  /** Runs a film on `stage` (.film-stage): `length` seconds a turn, `still` the second it holds at rest, `render(u)` its drawing;
-      `hold`, if the film gives one, a second it stands at as ?at= does. */
+  /** Runs a film on `stage` (.film-stage): `length` seconds a turn, `still` the second it holds at rest, `render(u, again)` its
+      drawing (`again`: measure afresh); `hold`, if the film gives one, a second it stands at. */
   function run(stage, { length, still, render, hold }) {
     let at = 0, clock = 0, last = 0, frameId = 0, away = false;
-    const draw = (t) => {
+    const draw = (t, again = false) => {
       at = t;
       const u = ((t % length) + length) % length;
       stage.style.setProperty("--u", u.toFixed(3));
       stage.style.setProperty("--fade", Math.min(clamp(u / IN), clamp((length - u) / OUT)).toFixed(3));
-      render(u);
+      render(u, again);
     };
     const tick = (ms) => {
       if (last) clock += Math.min(0.1, (ms - last) / 1000);
@@ -51,8 +52,11 @@ window.Film = (() => {
     const stop = () => { cancelAnimationFrame(frameId); frameId = 0; };
     new ResizeObserver(() => draw(at)).observe(stage);
     const held = Number.parseFloat(query.get("at") ?? query.get("art-at") ?? hold ?? "");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { root.classList.add("is-still"); draw(still); return; }
-    if (Number.isFinite(held)) { root.classList.add("is-held"); draw(held); return; }
+    // A playing film measures again at a later frame; a standing one has no later frame, so it is drawn once more when the fonts are
+    // in, after its first drawing has written its words, and told to measure.
+    const stand = (t) => { draw(t); document.fonts?.ready.then(() => draw(at, true)); };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { root.classList.add("is-still"); stand(still); return; }
+    if (Number.isFinite(held)) { root.classList.add("is-held"); stand(held); return; }
     draw(0);
     // The card says whether the film is in sight (the frame's context, `shown`), as the board tells a page its theme.
     const sight = (context) => { away = context?.shown === false; if (away) stop(); else play(); };

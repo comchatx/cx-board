@@ -851,9 +851,9 @@
     Math.min(clamp((u - T.ptrIn[0]) / 0.2), clamp((T.ptrOut[1] - u) / 0.25)),
     Math.min(clamp((u - T.ptrIn2[0]) / 0.2), clamp((T.ptrOut2[1] - u) / 0.25))
   );
-  function render(u) {
+  function render(u, again) {
     const size = `${stage.clientWidth}x${stage.clientHeight}`;
-    if (size !== fitted) {
+    if (again || size !== fitted) {
       fit();
       fitted = size;
     }
