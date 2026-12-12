@@ -131,3 +131,15 @@ it("tells cx that a page it makes asks for itself once by Kit.showNew, as the ex
   expect(skill).toContain('cxBoard.save({ file: data });\n  Kit.showNew("{what the page shows}");\n</script>');
   expect(skill).toContain("Numbers you invent for an example are labelled as an example at the head of the page, before any figure.");
 });
+
+it("says how a file is named to the seller under When a file lands, on a line of its own, and not in the opening paragraph", () => {
+  const [opening] = skill.split("\n## ")[0]!.split("\n").filter((line) => line.startsWith("The board is the seller's directory"));
+  const landing = skill.slice(skill.indexOf("## When a file lands"), skill.indexOf("## A page"));
+  expect(opening).not.toContain("inline code");
+  expect(landing.split("\n")).toContain("When you name a file on the board to the seller, write its name in inline code, as `周报.pdf`, or its path in the board, as `文档/周报.pdf`, where two files share a name, rather than its path under `/tenant/board/<person>/`: the seller presses it to open it on a tab, and a name in plain text stays words. Only a file the board lists opens so: one in a tab of your board, at any depth under it. A file you make elsewhere, as in your home directory, stays words, so make a file for the seller in a tab.");
+});
+
+it("calls the folder a page stands in a tab, and says every tab still shows", () => {
+  expect(skill).toContain("A tab whose folder holds `page.html` at its top is drawn as that page in a frame, in place of its cards; the seller still sees every tab by name.");
+  expect(skill).not.toContain("A board whose folder holds `page.html`");
+});
