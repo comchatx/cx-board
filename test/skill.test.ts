@@ -45,7 +45,7 @@ it("tells cx how a page is written: page.html at the board's top, drawn in a fra
     "`cxBoard.markdown(text)` answers the text drawn as your answers in the chat are, as HTML for a `<div class=\"markdown\">`", "The text is at most 32 KiB (32,768 bytes) as UTF-8, and a larger one is refused. It needs no press. A link in it opens nothing in the page.",
     "`cxBoard.save({ name, text })` hands the seller the page's text as a file named `name`; `cxBoard.save({ file })` hands them one file of the page's own board", "It is at most 5 MiB (5,242,880 bytes) as UTF-8, and a larger one is refused; `name` is a file name, with no folder and no leading `.`.",
     "`cxBoard.write(file, text)` writes one file in the page's own board, at most 512 KiB (524,288 bytes) as UTF-8, and refuses a larger one; it does not write `page.html`",
-    "`cxBoard.count(n, words)` puts a number on the board's icon, with the page's words",
+    "`cxBoard.count(n, words)` puts a number on the board's icon, and its words name what is counted: the board names its icon with the words as given and adds no number, so they carry their own",
     "`cxBoard.show(name)` asks for the page's board to be opened and shown",
     "Text is plain; a draft or a sent message is at most 2,000 characters.",
   ]) expect(skill, said).toContain(said);
