@@ -1,5 +1,6 @@
 # Changelog
 
+- 0.7.3: the skill says that `cxBoard.count`'s words carry their own number: the board names its icon with the words as given and adds none.
 - 0.7.2: the skill's sentence on naming a file to the seller in inline code stands on its own line under *When a file lands*, its words unchanged, out of the opening paragraph; the page sentence calls the folder that holds `page.html` a tab, and says the seller still sees every tab by name.
 - 0.7.1: the package ships 3 Try it templates, `competitor-board`, `tab-per-market`, `weekly-table`, each in English with its Chinese in `comchatx.prompts`.
 - 0.7.0: `kit/theme.json` names `--settled`, the theme's mark for what was met and dealt with, beside `--warn`: a mark on a card only, never words. The kit draws nothing in it; a page may. A platform that does not hand it yet leaves a page's `var(--settled)` without a value: the page's own fallback is drawn where it gives one, and otherwise the property is unset, a colour inherited from the parent and a ground or an edge at its initial value.
