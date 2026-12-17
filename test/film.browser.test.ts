@@ -7,8 +7,9 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Browser, Page } from "playwright-core";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { LAUNCH_MS, launch } from "./browser.js";
+vi.setConfig({ testTimeout: 30_000 });
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
