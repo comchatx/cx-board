@@ -45,3 +45,15 @@ A new version is a new file and its sha256, written here and in the test, and a 
 The PDF page reads a file with `pdfjs-dist`, pinned exact. Its worker module is carried in the page before the library, which then runs it on the page's own thread: a frame of no origin can start no worker. The character maps for Simplified and Traditional Chinese text in a font the file doesn't embed are carried in the page as well, and pdf.js asks the page for them; the page hands pdf.js no address, so it fetches nothing. Japanese and Korean maps, and the JBIG2 and JPEG 2000 decoders pdf.js loads by address, are not carried. Each page is drawn once at the tab's width, kept as a picture, and its canvas let go.
 
 `test/pdf.browser.test.ts` draws the page in Chrome, in a frame of no origin under the platform's page policy (`test/browser.ts`), through `playwright-core` and the Chrome installed on the machine; the CI's runner carries one. Its Chinese page shows that the carried maps matter: with them taken out, that page draws no ink. That the characters are the right ones is seen on a real Chinese file after a release. A new pdf.js version is a bump of the pin, `npm run viewers`, and these tests.
+
+## The film
+
+`film/index.html` is Flex Board's film, which ComChatX's feature card shows on its last page, declared as `comchatx.film.page`. It is one file, its rules and its script inline, and loads nothing.
+
+The platform reads it from npm's CDN at the version its catalogue holds and frames it on its second site as it frames a board's page, with its own film frame put ahead of it: the window, its bar and one clock (`window.Film`, ComChatX's `src/web/film/`). The page draws only what is in the window. It reads its language and theme from the root's `data-locale` and `data-theme`, and the theme's values the platform hands.
+
+The platform's own words come in `cxBoard.context.words`: `yes`, `no`, `install` with `{name}` left in it, and each package of ours by its npm name. The film's own five words, both languages, are in the page as signed with the film on 2026-12-11: the seller's sentence, 日销量, 供货天数, 需补货 and {n} 天; `test/package.test.ts` holds them.
+
+It stops while `cxBoard.context.shown` is false and holds its still under reduced motion. A frame that stands, the still or a held moment, is drawn again once the fonts are in, with `render(u, again)` told to measure afresh, as its first drawing measured before the sentence was written.
+
+`test/film.browser.test.ts` draws it in a real browser at the card's three widths, 454, 340 and 270 px, in both languages. It checks that nothing of it stands on the bar, that no word is under 12 px, that reduced motion holds the still, that a moment held with `?at=` (3.45 s at 270 px in English) has its pointer under the sentence's last line and off its words, where the playing film draws it, and that it stops out of sight. The frame it draws with is `test/film-frame/`, a copy of the platform's for these tests alone. It changes when the platform's does.

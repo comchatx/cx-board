@@ -1,5 +1,6 @@
 # Changelog
 
+- 0.8.0: the package ships Flex Board's film, `film/index.html`, declared as `comchatx.film.page`: the page ComChatX's feature card plays on its last page, in the platform's film frame, with the platform's words handed in its context and the film's own five signed in both languages. It loads nothing.
 - 0.7.3: the skill says that `cxBoard.count`'s words carry their own number: the board names its icon with the words as given and adds none.
 - 0.7.2: the skill's sentence on naming a file to the seller in inline code stands on its own line under *When a file lands*, its words unchanged, out of the opening paragraph; the page sentence calls the folder that holds `page.html` a tab, and says the seller still sees every tab by name.
 - 0.7.1: the package ships 3 Try it templates, `competitor-board`, `tab-per-market`, `weekly-table`, each in English with its Chinese in `comchatx.prompts`.

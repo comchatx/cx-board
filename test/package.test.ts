@@ -33,13 +33,34 @@ it("the pinned pi lists the package's skills as its manifest names them, with no
   for (const skill of skills) expect(skill.description.trim(), skill.name).not.toBe("");
 });
 
-it("ships its skills, the page's elements, its viewers, its README in English and in Chinese and its license, and nothing else", () => {
+it("ships its skills, the page's elements, its viewers, its film, its README in English and in Chinese and its license, and nothing else", () => {
   // npm 12 keys its answer by the package's name; earlier ones answer a list.
   const answer = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: ROOT, encoding: "utf8" })) as { files: { path: string }[] }[] | Record<string, { files: { path: string }[] }>;
   const packed = Array.isArray(answer) ? answer : Object.values(answer);
   const skills = walk(join(ROOT, "skills")).map((path) => relative(ROOT, path));
-  expect(packed[0]!.files.map((file) => file.path).sort()).toEqual(["LICENSE", "README.md", "README.zh-CN.md", "package.json", "prompts/competitor-board.md", "prompts/tab-per-market.md", "prompts/weekly-table.md", "kit/kit.css", "kit/kit.js", "kit/theme.json", "kit/licences/github-markdown-css.txt", "viewers/markdown.html", "viewers/picture.html", "viewers/table.html", "viewers/word.html", "viewers/sheet.html", "viewers/pdf.html", "viewers/licences/mammoth.txt", "viewers/licences/sheetjs.txt", "viewers/licences/pdfjs-dist.txt", "viewers/licences/pdfjs-dist-cmaps.txt", ...skills].sort());
-  expect(manifest.files).toEqual(["skills", "kit", "viewers", "!viewers/src", "prompts", "README.zh-CN.md"]);
+  expect(packed[0]!.files.map((file) => file.path).sort()).toEqual(["LICENSE", "README.md", "README.zh-CN.md", "package.json", "prompts/competitor-board.md", "prompts/tab-per-market.md", "prompts/weekly-table.md", "kit/kit.css", "kit/kit.js", "kit/theme.json", "kit/licences/github-markdown-css.txt", "viewers/markdown.html", "viewers/picture.html", "viewers/table.html", "viewers/word.html", "viewers/sheet.html", "viewers/pdf.html", "viewers/licences/mammoth.txt", "viewers/licences/sheetjs.txt", "viewers/licences/pdfjs-dist.txt", "viewers/licences/pdfjs-dist-cmaps.txt", "film/index.html", ...skills].sort());
+  expect(manifest.files).toEqual(["skills", "kit", "viewers", "!viewers/src", "film", "prompts", "README.zh-CN.md"]);
+});
+
+it("declares its film, the one page the feature card frames, at most 1 MiB, loading nothing", () => {
+  const field = (JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { comchatx: { film?: unknown } }).comchatx;
+  expect(field.film).toEqual({ page: "film/index.html" });
+  const page = readFileSync(join(ROOT, "film", "index.html"), "utf8");
+  expect(Buffer.byteLength(page)).toBeLessThanOrEqual(1024 * 1024);
+  // One file: its rules and its script inline, no address it would load from.
+  expect([/<(link|script)[^>]+(href|src)=/i.test(page), /url\((?!#)/.test(page.replace(/data:[^"')]+/g, ""))]).toEqual([false, false]);
+});
+
+it("draws the film's own words as signed with the film on 2026-12-11, in both languages, and takes the platform's from its frame", () => {
+  const page = readFileSync(join(ROOT, "film", "index.html"), "utf8");
+  const own = /const OWN = (\{[\s\S]*?\n\s*\});/.exec(page)![1]!;
+  const words = new Function(`return ${own};`)() as Record<"zh" | "en", { ask: string; daily: string; cover: string; restock: string; days: (n: number) => string }>;
+  expect(Object.fromEntries(Object.entries(words).map(([lang, one]) => [lang, { ...one, days: one.days(3) }]))).toEqual({
+    zh: { ask: "做一个看板，每天早上九点更新店铺数据，预警库存提醒我备货", daily: "日销量", cover: "供货天数", restock: "需补货", days: "3 天" },
+    en: { ask: "Make a board that updates my store data at 9 every morning and reminds me to restock when stock runs low", daily: "Daily sales", cover: "Days of supply", restock: "To restock", days: "3 days" },
+  });
+  // The platform's words are not the film's: 是, 否, the install question and the two names come in cxBoard.context.words.
+  expect(["是", "否", "安装", "灵动看板", "定时任务", "Flex Board\"", "Scheduled Tasks"].filter((word) => page.slice(page.indexOf("<script>")).includes(word))).toEqual([]);
 });
 
 it("the card's name is comchatx.name, the one signed on 2026-11-11", () => {
