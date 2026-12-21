@@ -143,3 +143,8 @@ it("calls the folder a page stands in a tab, and says every tab still shows", ()
   expect(skill).toContain("A tab whose folder holds `page.html` at its top is drawn as that page in a frame, in place of its cards; the seller still sees every tab by name.");
   expect(skill).not.toContain("A board whose folder holds `page.html`");
 });
+
+it("says which of cxBoard's members answer a Promise, as the board defines them, and that a body holding container-type loses the board's ground below it", () => {
+  expect(skill).toContain("`cxBoard.context` is a value and `cxBoard.on` answers nothing; each other member below (`list`, `read`, `draft`, `send`, `write`, `count`, `show`, `open`, `markdown`, `quote` and `save`) answers a Promise, which holds its answer once the board has given it:");
+  expect(skill).toContain("A page whose `body` holds `container-type` loses the board's ground below its own end, and the browser's white shows under it.");
+});
