@@ -66,11 +66,18 @@ it("draws the same markup in the kit's look once the page takes it by class=\"ki
   expect(button(bare.document, bare.window).getPropertyValue("border-top-left-radius")).not.toBe(button(kit.document, kit.window).getPropertyValue("border-top-left-radius"));
 });
 
+it("stands the chart's scale with the words for `most` at its top and 0 at its foot; a page that gives both ends by `scale` is drawn as it gave them", () => {
+  const Kit = page("", "kit").load();
+  const ends = (given: object) => [...Kit.chart({ label: "c", most: 50.88, bars: [{ name: "a", figure: "$50.88", value: 50.88 }], ...given }).querySelectorAll(".kit-chart-scale span")].map((one) => one.textContent);
+  expect(ends({ top: "$50.88" })).toEqual(["$50.88", "0"]);
+  expect(ends({ scale: ["$50.88", "$0"] })).toEqual(["$50.88", "$0"]);
+});
+
 it("gives the chart's bars and the timeline's rows one Tab stop each, the arrows between them, and the label of the one the keyboard is on", () => {
   const { window, document, load } = page("", "kit");
   const Kit = load();
   const picked: string[] = [];
-  const chart = Kit.chart({ label: "c", most: 10, scale: ["10", "0"], bars: [{ name: "a", figure: "1", value: 1 }, { name: "b", figure: "2", value: 2 }, { name: "c", figure: "3", value: 3 }] });
+  const chart = Kit.chart({ label: "c", most: 10, top: "10", bars: [{ name: "a", figure: "1", value: 1 }, { name: "b", figure: "2", value: 2 }, { name: "c", figure: "3", value: 3 }] });
   const timeline = Kit.timeline({ label: "t", hours: [{ at: 0, words: "6" }], spans: [{ id: "x", name: "x", from: 0, to: 0.5, words: "one" }, { id: "y", name: "y", from: 0.5, to: 1, state: "failed", words: "two" }], pick: (id: string) => picked.push(id) });
   document.body.append(chart, timeline);
   const bars = [...chart.querySelectorAll("button")] as HTMLButtonElement[];
@@ -104,7 +111,7 @@ it("gives the chart's bars and the timeline's rows one Tab stop each, the arrows
   bars[0]!.dispatchEvent(new window.Event("mouseleave") as never);
   expect(tip.hidden).toBe(true);
 
-  const one = () => Kit.chart({ label: "c", most: 1, scale: ["1", "0"], bars: [{ name: "a", figure: "1", value: 1 }] }).querySelector("button")!.getAttribute("aria-label");
+  const one = () => Kit.chart({ label: "c", most: 1, top: "1", bars: [{ name: "a", figure: "1", value: 1 }] }).querySelector("button")!.getAttribute("aria-label");
   document.documentElement.lang = "zh-CN";
   expect(one()).toBe("a，1");
   // The board's `data-locale` wins over the page's own `lang`.
