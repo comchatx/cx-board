@@ -71,10 +71,11 @@
 
   /**
    * A chart of bars. `bars` are `{ name, figure, value }`: the name under the bar, the figure as the page says it, and the value the
-   * bar's height is of `most`. `scale` is the two ends of the scale as the page says them. The pointer on a bar, or the keyboard, which
-   * reaches the chart in one Tab and moves along it with the left and right arrows, turns the bar to ink and shows its name and figure.
+   * bar's height is of `most`. `top` is `most` as the page says it, at the top of the scale; its foot is 0, as every bar's is. A page from
+   * before 0.8.2 gives `scale` instead, the top's words and then the foot's. The pointer on a bar, or the keyboard, which reaches the
+   * chart in one Tab and moves along it with the left and right arrows, turns the bar to ink and shows its name and figure.
    */
-  function chart({ label, bars, most, scale }) {
+  function chart({ label, bars, most, top, scale = [top, "0"] }) {
     const buttons = bars.map((bar) => {
       const words = join(bar.name, bar.figure);
       const one = h("button", { type: "button", class: "kit-bar", "aria-label": words, style: `--v:${Math.max(0, Math.min(1, bar.value / most)).toFixed(4)}` }, h("i"));
