@@ -1,5 +1,6 @@
 # Changelog
 
+- 0.8.3: the skill says that a page cx writes can place the parts of any plugin installed and switched on, by the part's name as an HTML tag, and what naming one gives the page; and how a plugin's own page is rearranged and put back.
 - 0.8.2: `Kit.chart` takes `top`, the words for `most`, and writes 0 at the scale's foot itself. It took both ends as `scale`, the top's first, which nothing in the skill said, and pages came out with $0 at the top. A page that passes `scale` is drawn as before.
 - 0.8.1: the skill says that `cxBoard.context` is a value, `cxBoard.on` answers nothing, and each other member it lists answers a Promise of its answer; and that a page whose `body` holds `container-type` loses the board's ground below its own end, the browser's white showing under it.
 - 0.8.0: the package ships Flex Board's film, `film/index.html`, declared as `comchatx.film.page`: the page ComChatX's feature card plays on its last page, in the platform's film frame, with the platform's words handed in its context and the film's own five signed in both languages. It loads nothing.

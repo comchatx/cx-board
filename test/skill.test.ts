@@ -31,6 +31,8 @@ it("tells cx how a page is written: page.html at the board's top, drawn in a fra
     "A page takes them by `<body class=\"kit\">`", "a page without that class is drawn as it is written",
     "`<article class=\"entry\">`", "`<button class=\"primary\">`", "`<input class=\"entry-field\">`", "`<dl class=\"bp-figures\">`", "`<ul class=\"kit-files\">`", "`<p class=\"board-empty\">`", "`Kit.views(", "`Kit.chart(", "`Kit.timeline(",
     "The elements carry no words",
+    "A page you write on the board can place the parts of any plugin installed and switched on, by the part's name as an HTML tag: `<cx-subagents-helper-card agent=\"…\">`, `<cx-schedule-tasks>`, `<cx-schedule-commands>`. Naming one gives the page that plugin's tab to read, and its commands at a person's press. A script loaded from the web on such a page can read the same. The part's whole name anywhere in the page's file counts, in a comment too. A page takes at most 16 parts and 512 KB of their scripts; past that, one is left out without a word.",
+    "To rearrange a plugin's own page, copy the package's page into the folder of its tab as `page.html` and change the copy. To go back to the plugin's own, rename that file.",
     "`window.cxBoard`, which the board defines",
     "The board passes the page its theme and language on `<html>`, as `data-theme` (`light` or `dark`) and `data-locale` (`zh` or `en`).",
     "`cxBoard.context` is `{ theme: \"light\" | \"dark\", locale: \"zh\" | \"en\", width, quote }`",

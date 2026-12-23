@@ -60,6 +60,10 @@ The ready-made elements are in the page before its own code, so a page uses them
 
 The elements carry no words but the chat's 引用 / Quote, which floats over words the seller selects on a page under `class="kit"` and puts them over the message box as the chat's quote; words inside an element with `data-file` naming a file of the board are quoted from that card, by its `.entry-title`. Every other line on the page is the page's, in the language `data-locale` names. `<div class="kit-page">` stacks them down the page. The chart's bars and the timeline's rows are one Tab stop each, the arrows move between them, and the one under the pointer or the keyboard shows its label.
 
+A page you write on the board can place the parts of any plugin installed and switched on, by the part's name as an HTML tag: `<cx-subagents-helper-card agent="…">`, `<cx-schedule-tasks>`, `<cx-schedule-commands>`. Naming one gives the page that plugin's tab to read, and its commands at a person's press. A script loaded from the web on such a page can read the same. The part's whole name anywhere in the page's file counts, in a comment too. A page takes at most 16 parts and 512 KB of their scripts; past that, one is left out without a word.
+
+To rearrange a plugin's own page, copy the package's page into the folder of its tab as `page.html` and change the copy. To go back to the plugin's own, rename that file.
+
 The page reaches the board through `window.cxBoard`, which the board defines. `cxBoard.context` is a value and `cxBoard.on` answers nothing; each other member below (`list`, `read`, `draft`, `send`, `write`, `count`, `show`, `open`, `markdown`, `quote` and `save`) answers a Promise, which holds its answer once the board has given it:
 
 - `cxBoard.context` is `{ theme: "light" | "dark", locale: "zh" | "en", width, quote }`, `width` in pixels, `quote` whether a chat stands to take a quote (not in a board's window of its own); `cxBoard.on("context", fn)` hears it change, and `cxBoard.on("files", fn)` hears the board's files change.
