@@ -274,6 +274,9 @@ it("tells the page the words written under its own answer as they stand, a quest
 
   const again = asking(form, undefined, { left: ["Rail", ""] });
   expect((again.box.querySelector(".kit-option-own > input.entry-field") as unknown as { value: string }).value).toBe("Rail");
+  // A question that takes no own answer shows none and sends none.
+  const shut = asking({ ...form, questions: [{ ...SHIP, own: false }] }, undefined, { left: ["Rail"] });
+  expect(shut.named("Submit")!.disabled).toBe(true);
   expect(again.named("Next question") ?? again.box.querySelector(".primary")).toHaveProperty("disabled", false);
 });
 

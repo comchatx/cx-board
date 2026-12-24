@@ -190,7 +190,7 @@
     const id = `kit-asked-${++asked}`;
     const confirm = form.form === "comchatx.confirm/1";
     const all = confirm ? [] : form.questions;
-    const rows = all.map((_, n) => ({ picked: new Set(), other: !!left?.[n], typed: left?.[n] ?? "" }));
+    const rows = all.map((question, n) => { const typed = question.own === false ? "" : left?.[n] ?? ""; return { picked: new Set(), other: typed !== "", typed }; });
     const say = () => leave?.(rows.some(wrote) ? rows.map((one) => (wrote(one) ? one.typed : "")) : undefined);
     let at = 0;
     let sent = false;
