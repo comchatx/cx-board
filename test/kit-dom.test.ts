@@ -200,18 +200,18 @@ it("selects no view and draws no pill for a view shown that none of the views is
   expect(css).toContain(":where(.kit) .board-pill[hidden] { display: none; }");
 });
 
-type Asked = { form: unknown; words: unknown; under?: HTMLElement; answer: (value: unknown) => void };
+type Asked = { form: unknown; words: unknown; under?: HTMLElement; answer: (value: unknown) => void; left?: readonly string[]; leave?: (words?: readonly string[]) => void };
 const WORDS = {
   other: "Another answer", otherTo: (question: string) => `Another answer to ${question}`, submit: "Submit", next: "Next question", previous: "Previous question",
   position: (n: number, total: number) => `${n} of ${total}`, positionSaid: (n: number, total: number) => `Question ${n} of ${total}:`, skip: "Skip", yes: "Yes", no: "No",
 };
 const SHIP = { words: "How should the restock go?", options: [{ name: "By sea", line: "About 30 days" }, { name: "By air" }] };
 const BOXES = { words: "Which colours?", several: true, options: [{ name: "Blue" }, { name: "Red" }, { name: "Green" }] };
-function asking(form: unknown, under?: (document: Document) => HTMLElement) {
+function asking(form: unknown, under?: (document: Document) => HTMLElement, kept: Pick<Asked, "left" | "leave"> = {}) {
   const { window, document, load } = page("", "kit");
   const Kit = load() as unknown as { questions: (spec: Asked) => HTMLElement };
   const said: unknown[] = [];
-  const box = Kit.questions({ form, words: WORDS, ...(under === undefined ? {} : { under: under(document) }), answer: (value) => said.push(value) });
+  const box = Kit.questions({ form, words: WORDS, ...(under === undefined ? {} : { under: under(document) }), ...kept, answer: (value) => said.push(value) });
   document.body.append(box);
   const press = (selector: string) => (box.querySelector(selector) as HTMLButtonElement).click();
   const named = (name: string) => [...box.querySelectorAll("button")].find((one) => one.textContent === name) as HTMLButtonElement | undefined;
@@ -257,6 +257,24 @@ it("takes the seller's own words in a field under its row, sent on Enter, and bo
   boxes.pick(2); boxes.pick(0); boxes.pick(1); boxes.pick(1);
   boxes.named("Submit")!.click();
   expect(boxes.said).toEqual([{ form: "comchatx.options/1", answers: [{ chosen: ["Blue", "Green"] }] }]);
+});
+
+it("tells the page the words written under its own answer as they stand, a question each, and stands with those a page hands it back", () => {
+  const form = { form: "comchatx.options/1", ask: "ship", questions: [SHIP, BOXES] };
+  const told: unknown[] = [];
+  const first = asking(form, undefined, { leave: (words) => told.push(words) });
+  first.pick(2);
+  const field = first.box.querySelector(".kit-option-own > input.entry-field") as unknown as { value: string; dispatchEvent: (event: unknown) => void };
+  field.value = "Rail";
+  field.dispatchEvent(new first.window.Event("input"));
+  expect(told.at(-1)).toEqual(["Rail", ""]);
+  // Another choice takes the place of the seller's own words: none are left to send.
+  first.pick(0);
+  expect(told.at(-1)).toBeUndefined();
+
+  const again = asking(form, undefined, { left: ["Rail", ""] });
+  expect((again.box.querySelector(".kit-option-own > input.entry-field") as unknown as { value: string }).value).toBe("Rail");
+  expect(again.named("Next question") ?? again.box.querySelector(".primary")).toHaveProperty("disabled", false);
 });
 
 it("asks several questions one at a time with its place among them, 跳过 at the foot, and keeps each choice as the seller steps back and on", () => {

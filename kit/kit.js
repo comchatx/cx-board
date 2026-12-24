@@ -182,13 +182,16 @@
    * a time, Skip at the foot of each. The last press hands `answer` the seller's answers in the platform's form, `{ form, answers }`, an
    * answer a question in order, `{ chosen, own? }` or `null` for one skipped, or `{ form, confirmed }`, and the element takes no press
    * after it. It keeps what was chosen for as long as it lives, so a page that keeps the element keeps the choices across its draws.
+   * `leave`, where the page gives it, is told the words written under `other` at each change, one a question and `""` where none stand, or
+   * nothing where no question has any; `left` is those words handed back, by a page that kept them. What was picked is not kept.
    */
-  function questions({ form, words, under, answer }) {
+  function questions({ form, words, under, answer, left, leave }) {
     const box = h("div", { class: "kit-asked" });
     const id = `kit-asked-${++asked}`;
     const confirm = form.form === "comchatx.confirm/1";
     const all = confirm ? [] : form.questions;
-    const rows = all.map(() => ({ picked: new Set(), other: false, typed: "" }));
+    const rows = all.map((_, n) => ({ picked: new Set(), other: !!left?.[n], typed: left?.[n] ?? "" }));
+    const say = () => leave?.(rows.some(wrote) ? rows.map((one) => (wrote(one) ? one.typed : "")) : undefined);
     let at = 0;
     let sent = false;
     const wrote = (one) => one.other && one.typed.trim() !== "";
@@ -207,7 +210,7 @@
         h("span", { class: "kit-option-words", dir: "auto" }, h("span", {}, option.name), option.line && h("small", {}, option.line))));
       const main = h("button", { type: "button", class: "primary", "data-focus": "main", disabled: sent || !has(one), onclick: () => { if (last) submit(); else turn(1, "main"); } }, last ? words.submit : words.next);
       const own = one.other && h("input", { type: "text", class: "entry-field", dir: "auto", autocomplete: "off", "data-focus": "own", disabled: sent, value: one.typed, "aria-label": words.otherTo(question.words),
-        oninput: (event) => { one.typed = event.target.value; main.disabled = !has(one); },
+        oninput: (event) => { one.typed = event.target.value; main.disabled = !has(one); say(); },
         onkeydown: (event) => { if (event.key === "Enter" && !event.isComposing && has(one)) { if (last) submit(); else turn(1, "main"); } } });
       const other = question.own !== false && h("div", { class: "kit-option-own" },
         h("label", { class: "kit-option" }, choice(one.other, "other", (event) => { one.other = event.target.checked; if (one.other && question.several !== true) one.picked = new Set(); draw(one.other ? "own" : "other"); }), h("span", { class: "kit-option-words" }, h("span", {}, words.other))),
@@ -232,6 +235,7 @@
     }
     function draw(focus) {
       const had = focus ?? (box.contains(document.activeElement) ? document.activeElement.dataset.focus : undefined);
+      if (focus !== undefined) say();
       box.replaceChildren(...(confirm ? confirming() : asking()).filter((one) => one !== undefined && one !== null && one !== false));
       if (had === undefined) return;
       const to = held(box, had);
