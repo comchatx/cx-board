@@ -6,8 +6,8 @@ import { expect, it } from "vitest";
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const skill = readFileSync(join(ROOT, "skills", "cx-board", "SKILL.md"), "utf8");
 
-it("is used on the two occasions alone: the seller asks for something on the board, or another plugin's skill names it", () => {
-  expect(skill).toContain("\ndescription: The seller's board, a column beside the chat that shows Markdown files as cards, or a board's page in their place. Use when the seller asks for something to be put, changed or found on the board, or when another plugin's skill names the board.\n");
+it("is used on the three occasions alone: cx makes a file for the seller, the seller asks for something on the board, or another plugin's skill names it", () => {
+  expect(skill).toContain("\ndescription: The seller's board, a column beside the chat that shows Markdown files as cards, or a board's page in their place. Use when you make a file for the seller, when the seller asks for something to be put, changed or found on the board, or when another plugin's skill names the board.\n");
   for (const unasked of ["something to read later", "Say in your reply", "Put a file", "When you leave"]) expect(skill, unasked).not.toContain(unasked);
 });
 
