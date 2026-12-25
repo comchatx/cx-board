@@ -56,7 +56,7 @@ it("tells cx how a page is written: page.html at the board's top, drawn in a fra
 });
 
 it("says how a page names the plugin it belongs to, and what the board does with one that does and one that does not", () => {
-  expect(skill.split("\n")).toContain("A page can say in its head which plugin it belongs to: `<meta name=\"board\" content=\"buy-box\">`, written so, within the first 4 KB of `page.html`, `content` being the folder that plugin's own page stands in on the board. The board puts the page's tab beside that plugin's, and the tab's × puts the page away, its files kept. Without the line, or where no installed plugin has a page in that folder, the page is a board of the seller's own, and the tab's × removes it, after a question.");
+  expect(skill.split("\n")).toContain("A page you write in a folder of its own can name its plugin in its head: `<meta name=\"board\" content=\"buy-box\">`, written so, within the first 4 KB of `page.html`, `content` being the folder of that plugin's board. While a plugin shows a board for that folder, the page's tab stands beside it, and the tab's × puts the page away, its files kept. Without the line, or while no plugin shows one, the page is the seller's own, and the tab's × removes it, after a question.");
 });
 
 it("tells cx, one sentence each, that a board file does not hold its turn, and which board is its own on a shared computer", () => {
