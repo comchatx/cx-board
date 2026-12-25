@@ -1,5 +1,6 @@
 # Changelog
 
+- 0.9.0: `Kit.questions` can hand a page the words written as an own answer and not sent, `leave`, and take them back, `left`. The Inbox keeps them so from its 0.12.0 on. A page that gives neither is drawn as before.
 - 0.8.3: a file cx makes for you now stands on your board, where you can download it.
 - 0.8.2: `Kit.chart` takes `top`, the words for `most`, and writes 0 at the scale's foot itself. It took both ends as `scale`, the top's first, which nothing in the skill said, and pages came out with $0 at the top. A page that passes `scale` is drawn as before.
 - 0.8.1: the skill says that `cxBoard.context` is a value, `cxBoard.on` answers nothing, and each other member it lists answers a Promise of its answer; and that a page whose `body` holds `container-type` loses the board's ground below its own end, the browser's white showing under it.
