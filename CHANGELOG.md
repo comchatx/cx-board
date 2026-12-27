@@ -1,5 +1,6 @@
 # Changelog
 
+- 0.9.1: the skill says that a page cx writes can place the parts of any plugin installed and switched on, by the part's name as an HTML tag, and what naming one gives the page; how a plugin's own page is rearranged and put back; and the calls by which a page lists and reads another tab, with one line of example. It names `cxBoard.rows({ after, n })`, a part of the page's own tab with the whole text of each `.md` file of at most 32 KiB, and `cxBoard.context.opened`, the one file a page drawn for a file is for.
 - 0.9.0: `Kit.questions` can hand a page the words written as an own answer and not sent, `leave`, and take them back, `left`. The Inbox keeps them so from its 0.12.0 on. A page that gives neither is drawn as before.
 - 0.8.3: a file cx makes for you now stands on your board, where you can download it.
 - 0.8.2: `Kit.chart` takes `top`, the words for `most`, and writes 0 at the scale's foot itself. It took both ends as `scale`, the top's first, which nothing in the skill said, and pages came out with $0 at the top. A page that passes `scale` is drawn as before.
