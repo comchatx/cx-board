@@ -34,7 +34,7 @@ const at = { size: 1, modified: 1 };
 it("declares the viewers by the kinds they draw, each page in the package, the picture's, the Word file's, the Excel file's and the PDF's taking bytes", () => {
   expect(manifest.comchatx.viewers).toEqual([
     { files: ["md", "markdown"], page: "viewers/markdown.html" },
-    { files: ["csv", "tsv"], page: "viewers/table.html" },
+    { files: ["csv", "tsv", "txt"], page: "viewers/table.html" },
     { files: ["png", "jpg", "jpeg", "gif", "webp"], page: "viewers/picture.html", bytes: true },
     { files: ["docx"], page: "viewers/word.html", bytes: true },
     { files: ["xlsx"], page: "viewers/sheet.html", bytes: true },
@@ -65,6 +65,17 @@ it("draws a CSV with its first row as the head, quotes, commas and line breaks i
   expect(rows()).toEqual([["TH:a", 'TH:"b"'], ["TD:1", "TD:2"]]);
   await hand({ path: "x.csv", name: "x.csv", ...at, text: "<b>raw</b>" });
   expect([rows(), document.querySelector("b")]).toEqual([[["TH:<b>raw</b>"]], null]);
+});
+
+it("draws a .txt whose first line holds a tab, as Amazon's reports are, as a table, and any other line by line as written", async () => {
+  const { document, hand } = viewer("viewers/table.html");
+  const box = document.querySelector(".markdown")!, letter = "\n  Dear seller,\n\n<b>your\tcase</b> is closed.\n";
+  await hand({ path: "report.txt", name: "report.TXT", ...at, text: "\uFEFFsku\tasin\r\nMUG\tB01\r\n" });
+  expect([box.classList.contains("lines"), [...document.querySelectorAll("tr")].map((row) => row.textContent)]).toEqual([false, ["skuasin", "MUGB01"]]);
+  await hand({ path: "letter.txt", name: "letter.txt", ...at, text: letter });
+  expect([box.classList.contains("lines"), box.textContent, document.querySelector("table, b")]).toEqual([true, letter, null]);
+  await hand({ path: "a.csv", name: "a.csv", ...at, text: "a,b" });
+  expect([box.classList.contains("lines"), document.querySelectorAll("th").length]).toEqual([false, 2]);
 });
 
 it("keeps a CSV's last row where it is one empty quoted cell with no line break after it", async () => {

@@ -3,6 +3,8 @@
 body { margin: 0; }
 .markdown { margin: 0; }
 .markdown table { width: max-content; min-width: 100%; }
+.markdown.lines { box-sizing: border-box; max-width: 980px; margin: 0 auto; padding: 45px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 767px) { .markdown.lines { padding: 15px; } }
 .markdown thead th { position: sticky; top: 0; }
 </style></head>
 <body class="kit"><div class="markdown" id="file"></div><script>// A table edge to edge, its first row the head that stays as the rest scrolls, each cell drawn as its words.
@@ -39,5 +41,10 @@ const rowsOf = (text, tabs) => {
   if (open) { row.push(cell); rows.push(row); }
   return rows;
 };
-cxBoard.on("file", (file) => box.replaceChildren(tableOf(rowsOf((file.text ?? "").replace(/^﻿/, ""), /\.tsv$/i.test(file.name)))));
+// A .txt is a table where its first line holds a tab, as Amazon's reports do, and its lines as written where not.
+cxBoard.on("file", (file) => {
+  const text = (file.text ?? "").replace(/^\uFEFF/, ""), txt = /\.txt$/i.test(file.name), lines = txt && !/^[^\r\n]*\t/.test(text);
+  box.classList.toggle("lines", lines);
+  if (lines) box.textContent = text; else box.replaceChildren(tableOf(rowsOf(text, txt || /\.tsv$/i.test(file.name))));
+});
 </script></body></html>
