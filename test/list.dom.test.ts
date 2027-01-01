@@ -468,3 +468,15 @@ describe("the cards a file of the tab keeps as finished", () => {
     expect(wrong.shown()).toEqual({ Ask: ["A"] });
   });
 });
+
+it("gives the cards a class sets apart a group of their own where the view names none, before those folded at the end, and follows the day", async () => {
+  const APART = CARD.replace("static props = ({ text }) => ({ long: text.length > 60 });", 'static props = ({ text }) => { const day = /^until: "(.*)"$/m.exec(text)?.[1]; return { off: day !== undefined && new Date(day + "T00:00") > new Date() ? day : null }; };\n  static apart = { field: "off", group: { name: "Put off", filters: "off", folded: true } };');
+  const groups = [{ name: "All", filters: "!done" }, { name: "Done", filters: "done", folded: true }];
+  const files = { "a.md": card({ title: "A" }), "b.md": card({ title: "B", until: day(1) }), "d.md": card({ title: "D", done: true }) };
+  const at = await page(files, { views: [{ groups }] }, "", { card: APART });
+  expect(at.shown()).toEqual({ All: ["A"], "Put off": [], Done: [] });
+  expect([Object.keys(at.shown()), at.count("Put off")]).toEqual([["All", "Put off", "Done"], "1"]);
+  // A view that names the field arranges them itself.
+  const own = await page(files, { views: [{ groups: [{ name: "Waiting", filters: "!done && off" }, ...groups] }] }, "", { card: APART });
+  expect(own.shown()).toEqual({ Waiting: ["B"], All: ["A"], Done: [] });
+});

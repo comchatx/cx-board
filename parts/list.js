@@ -16,6 +16,7 @@
  *   static beside    the names of other files of the tab those fields stand in; `beside` holds their words by name
  *   static finished  { file, text }: the file of the tab that keeps which cards are finished, and what such a card says at the least, for its place
  *                    until it is read; they are read after the others. Without it every card is read before the list is drawn
+ *   static apart     { field, group }: a group for the cards of that field, taken first and standing before those folded at the end, in every view whose own filters do not name it
  *   static still     the fields that move no card while the page is open, as whether it was read
  *   static names     { zh, en }, each { field: { displayName, values: { value: words } } }: what people read for a field and its values
  *   static headline(rows)  one sentence over the list; without it, how many cards there are
@@ -301,7 +302,7 @@
       /** The groups of a view with their cards. A card stands in the first group that takes it; one past a group's `limit` goes on to the next. */
       function placed(all = [...rows.values()]) {
         wrong.length = 0;
-        const { filters, groups = [] } = now(), every = [reads(base.filters, () => true), reads(filters, () => true)], left = new Set(all.filter((row) => every.every((test) => test(row.stood)))), out = [];
+        const { filters, groups: given = [] } = now(), apart = Card?.apart, adds = apart !== undefined && !new RegExp(`\\b${apart.field}\\b`).test(JSON.stringify([filters, given.map((one) => one.filters)])), groups = adds ? [apart.group, ...given] : given, every = [reads(base.filters, () => true), reads(filters, () => true)], left = new Set(all.filter((row) => every.every((test) => test(row.stood)))), out = [];
         groups.forEach((given, n) => {
           const fields = [given.groupBy?.property].flat(), group = given.groupBy === undefined ? given : { ...given, groupBy: { ...given.groupBy, property: fields.find((one) => [...left].some((row) => at(row.stood, one) !== null)) ?? fields[0] } };
           const test = reads(group.filters, () => false), mine = [...left].filter((row) => test(row.stood)).sort(orderOf(group.sort)).slice(0, group.limit);
@@ -311,6 +312,8 @@
           for (const [value, some] of spread(group, mine)) out.push({ ...group, key: `${n}/${value}`, words: value === null ? own(group.name) ?? w("Other", "其他") : print(group.groupBy.property, value), rows: some, count: count(some) });
         });
         // A finished card whose file is still to be read counts in its group, and is no line of it yet.
+        // The group of its own stands as the first of those folded at the end.
+        if (adds && out[0]?.key === "0") { const one = out.shift(); let n = out.length; while (n > 0 && out[n - 1].folded === true) n -= 1; out.splice(n, 0, one); }
         return out.map((one) => ({ ...one, rows: one.rows.filter((row) => row.later !== true), later: one.rows.filter((row) => row.later === true) })).filter((one) => one.rows.length + one.later.length > 0);
       }
       /** The cards of a group by the values of its `groupBy`, in the order `properties` gives them, else by the value; those without one last. */
@@ -665,6 +668,7 @@
       // ---- Reading the tab ----
       async function load() {
         let anew = false;
+        const finished = Card?.finished, early = first && finished !== undefined && known === undefined ? board.read(named(finished.file)).then((text) => { known = JSON.parse(text); }).catch(() => {}) : undefined;
         const listed = await board.list(...(tab === undefined ? [] : [{ tab }])), had = listed.find((one) => one.file === file);
         const arrange = async () => {
           if (base !== undefined && had?.modified === saidAt) return;
@@ -676,7 +680,6 @@
           anew = !first; saidAt = had?.modified; sections.clear(); view = Math.min(view, Math.max(0, base.views.length - 1));
         };
         const aside = listed.filter((one) => Card?.beside?.includes(one.file) && times[one.file] !== one.modified), files = listed.filter((one) => one.file.endsWith(".md") && !one.file.split("/").some((part) => part.startsWith(".")));
-        const finished = Card?.finished, keeps = finished !== undefined && listed.some((one) => one.file === finished.file), early = first && keeps && known === undefined ? board.read(named(finished.file)).then((text) => { known = JSON.parse(text); }).catch(() => {}) : undefined;
         await Promise.all([arrange(), early, ...aside.map(async (one) => { beside[one.file] = await board.read(named(one.file)); times[one.file] = one.modified; })]);
         for (const [file, row] of [...rows, ...coming]) if (!files.some((one) => one.file === file)) { rows.delete(file); coming.delete(file); settled.delete(file); for (const made of [cells, wholes, feet]) made.delete(file); if (cur === row.file) cur = undefined; }
         const quiet = first || rows.size === 0;
@@ -769,6 +772,13 @@
         divider.addEventListener("pointermove", move);
         divider.addEventListener("pointerup", () => { delete divider.dataset.held; divider.removeEventListener("pointermove", move); }, { once: true });
       });
+      // A day that begins while the page is open moves what goes by it, as a card put off until then.
+      let date = new Date().toDateString();
+      setInterval(() => {
+        if (first || alone !== undefined || date === (date = new Date().toDateString())) return;
+        for (const row of rows.values()) place(row, propsNow(row));
+        settle(0); void lift().then(draw);
+      }, 30_000);
       void read();
     }
   });
