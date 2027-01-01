@@ -261,8 +261,8 @@ body.kit { margin: 0; }
 /* A page's table fades at an edge it goes on past, as the app's own does (`app.css`), over striped rows too, since it is the table that fades and not its ground.
    It moves nothing: it stands where a page stills its motion for a person who asks for that, which the two `!important` are for. */
 @supports (animation-timeline: scroll()) {
-  :where(.kit) :is(.markdown, .markdown-body) table { animation: table-cut linear both !important; animation-timeline: scroll(self inline) !important; }
-  @keyframes table-cut {
+  :where(.kit) :is(.markdown, .markdown-body) table { animation: kit-table-cut linear both !important; animation-timeline: scroll(self inline) !important; }
+  @keyframes kit-table-cut {
     from { mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
     1%, 99% { mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); }
     to { mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); }
