@@ -67,6 +67,13 @@ it("draws a CSV with its first row as the head, quotes, commas and line breaks i
   expect([rows(), document.querySelector("b")]).toEqual([[["TH:<b>raw</b>"]], null]);
 });
 
+it("stands a column of numbers at the right, its head with it: money, shares, counts and blanks; an order's number, a day and words stay at the left", async () => {
+  const { document, hand } = viewer("viewers/table.html");
+  await hand({ path: "w46.csv", name: "w46.csv", ...at, text: ["sku,ads,share,units,order,day,note,empty", 'B01,"$1,255.39",25%,199,114-3941689-8772232,2026-11-16,3 left,', "B02,-$4.10,n/a,—,114-3941689-8772233,2026-11-17,,", "B03,(12.50),0.5 %,1 204,114-3941689-8772234,2026-11-18,9,"].join("\n") });
+  const sides = [...document.querySelectorAll("tr")].map((row) => [...row.children].map((cell) => ((cell as unknown as HTMLElement).style.textAlign === "right" ? "r" : ".")).join(""));
+  expect(sides).toEqual(Array(4).fill(".rrr...."));
+});
+
 it("draws a .txt whose first line holds a tab, as Amazon's reports are, as a table, and any other line by line as written", async () => {
   const { document, hand } = viewer("viewers/table.html");
   const box = document.querySelector(".markdown")!, letter = "\n  Dear seller,\n\n<b>your\tcase</b> is closed.\n";

@@ -1,5 +1,6 @@
 # Changelog
 
+- 0.9.4: in a table file and a spreadsheet, a column of numbers stands at the right with its heading, as a spreadsheet's does: money, shares and counts. Words, days and order numbers stay at the left.
 - 0.9.3: a `.txt` file opens on the board. A report from Amazon, its columns set apart by tabs, is drawn as a table, as a CSV is; any other text stands line by line as written.
 - 0.9.2: the skill says how a page names the plugin it belongs to, by one line in its head, and what the board does with a page that has the line and one that has not.
 - 0.9.1: the skill says that a page cx writes can place the parts of any plugin installed and switched on, by the part's name as an HTML tag, and what naming one gives the page; how a plugin's own page is rearranged and put back; and the calls by which a page lists and reads another tab, with one line of example. It names `cxBoard.rows({ after, n })`, a part of the page's own tab with the whole text of each `.md` file of at most 32 KiB, and `cxBoard.context.opened`, the one file a page drawn for a file is for.
