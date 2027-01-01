@@ -135,7 +135,7 @@
   .bl-crown > :first-child { flex: 1; min-width: 0; }
   .bl-tools { flex: none; display: flex; gap: var(--space-1); }
   .bl-key[aria-pressed="true"] { background: var(--act-wash); color: var(--ink); }
-  .bl-find { box-sizing: border-box; height: var(--space-8); padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); color: var(--ink); font: inherit; }
+  .bl-find { box-sizing: border-box; height: calc(var(--space-8) - var(--space-2)); margin-bottom: var(--space-2); padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); color: var(--ink); font: inherit; }
   .bl-find:focus { outline: 2px solid var(--act); outline-offset: -1px; }
   .bl-picked { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
   .bl-picked > button { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--bl-key); padding: 0 var(--space-3) 0 var(--space-4); border: none; border-radius: var(--radius); background: var(--act-wash); color: var(--ink); }
