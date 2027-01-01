@@ -302,7 +302,7 @@
       /** The groups of a view with their cards. A card stands in the first group that takes it; one past a group's `limit` goes on to the next. */
       function placed(all = [...rows.values()]) {
         wrong.length = 0;
-        const { filters, groups: given = [] } = now(), apart = Card?.apart, adds = apart !== undefined && !new RegExp(`\\b${apart.field}\\b`).test(JSON.stringify([filters, given.map((one) => one.filters)])), groups = adds ? [apart.group, ...given] : given, every = [reads(base.filters, () => true), reads(filters, () => true)], left = new Set(all.filter((row) => every.every((test) => test(row.stood)))), out = [];
+        const { filters, groups: given = [] } = now(), apart = Card?.apart, adds = apart !== undefined && !new RegExp(`\\b${apart.field}\\b`).test(JSON.stringify([filters, given.map((one) => one.filters)]).replace(/'[^']*'|\\"[^"]*\\"/g, "")), groups = adds ? [apart.group, ...given] : given, every = [reads(base.filters, () => true), reads(filters, () => true)], left = new Set(all.filter((row) => every.every((test) => test(row.stood)))), out = [];
         groups.forEach((given, n) => {
           const fields = [given.groupBy?.property].flat(), group = given.groupBy === undefined ? given : { ...given, groupBy: { ...given.groupBy, property: fields.find((one) => [...left].some((row) => at(row.stood, one) !== null)) ?? fields[0] } };
           const test = reads(group.filters, () => false), mine = [...left].filter((row) => test(row.stood)).sort(orderOf(group.sort)).slice(0, group.limit);
@@ -582,6 +582,8 @@
       function showCard(groups) {
         if (!fills) return;
         frame.toggleAttribute("data-open", open);
+        // One by one, an empty page takes the card that came or came back: nothing else there leads to it.
+        if (look() === "one" && cur === undefined) see(opens(), "auto");
         const row = rows.get(cur), all = order(groups), n = all.indexOf(cur);
         const up = (glyph) => key(glyph, w("Previous", "上一条"), () => step(-1), { hint: "K", disabled: n <= 0 }), down = (glyph) => key(glyph, w("Next", "下一条"), () => step(1), { hint: "J", disabled: n === -1 || n >= all.length - 1 }), where = n !== -1 && h("span", {}, `${n + 1}/${all.length}`);
         const made = row === undefined ? undefined : wholeOf(cur, row), sheet = body.firstChild;

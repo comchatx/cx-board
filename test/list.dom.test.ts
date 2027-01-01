@@ -29,7 +29,7 @@ const CARD = `customElements.define("a-card", class extends HTMLElement {
 const card = (head: Record<string, unknown>, body = "Words.") => `---\n${Object.entries(head).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n")}\n---\n${body}\n`;
 
 type Shown = Record<string, string[]>;
-async function page(files: Record<string, string>, arrangement: unknown, attributes = "", options: { refuse?: Set<string>; card?: string | undefined; gate?: (file: string) => Promise<void> | undefined; wrote?: unknown[] } = {}) {
+async function page(files: Record<string, string>, arrangement: unknown, attributes = "", options: { refuse?: Set<string>; card?: string | undefined; gate?: (file: string) => Promise<void> | undefined; wrote?: unknown[]; window?: Record<string, unknown> } = {}) {
   const window = new Window({ url: "https://pages.invalid/", width: 1280, height: 800 });
   windows.push(window);
   const document = window.document, times: Record<string, number> = {}, heard: Record<string, ((given?: unknown) => void)[]> = {}, counts: unknown[] = [], calls: unknown[] = [];
@@ -44,7 +44,7 @@ async function page(files: Record<string, string>, arrangement: unknown, attribu
     count: async (...given: unknown[]) => { counts.push(given); },
     open: async (given: unknown) => { calls.push(given); }, show: async (...given: unknown[]) => { calls.push(given); },
   };
-  Object.assign(window, { cxBoard });
+  Object.assign(window, { cxBoard, ...options.window });
   document.write(`<!doctype html><html lang="en"><body><cx-board-list card="a-card" ${attributes}><script type="application/json">${JSON.stringify(arrangement)}</script></cx-board-list></body></html>`);
   new Function("window", `with (window) { ${kit}\n${options.card ?? CARD}\n${list} }`)(window);
   const settle = async () => { for (let n = 0; n < 40; n += 1) await Promise.resolve(); await new Promise((done) => setTimeout(done, 0)); };
@@ -469,14 +469,40 @@ describe("the cards a file of the tab keeps as finished", () => {
   });
 });
 
+const APART = CARD.replace("static props = ({ text }) => ({ long: text.length > 60 });", 'static props = ({ text }) => { const day = /^until: "(.*)"$/m.exec(text)?.[1]; return { off: day !== undefined && new Date(day + "T00:00") > new Date() ? day : null }; };\n  static apart = { field: "off", group: { name: "Put off", filters: "off", folded: true } };');
 it("gives the cards a class sets apart a group of their own where the view names none, before those folded at the end, and follows the day", async () => {
-  const APART = CARD.replace("static props = ({ text }) => ({ long: text.length > 60 });", 'static props = ({ text }) => { const day = /^until: "(.*)"$/m.exec(text)?.[1]; return { off: day !== undefined && new Date(day + "T00:00") > new Date() ? day : null }; };\n  static apart = { field: "off", group: { name: "Put off", filters: "off", folded: true } };');
   const groups = [{ name: "All", filters: "!done" }, { name: "Done", filters: "done", folded: true }];
   const files = { "a.md": card({ title: "A" }), "b.md": card({ title: "B", until: day(1) }), "d.md": card({ title: "D", done: true }) };
   const at = await page(files, { views: [{ groups }] }, "", { card: APART });
   expect(at.shown()).toEqual({ All: ["A"], "Put off": [], Done: [] });
   expect([Object.keys(at.shown()), at.count("Put off")]).toEqual([["All", "Put off", "Done"], "1"]);
   // A view that names the field arranges them itself.
+  const said = await page(files, { views: [{ groups: [{ name: "Said", filters: "title.contains('off')" }, ...groups] }] }, "", { card: APART });
+  expect(said.count("Put off")).toBe("1");
   const own = await page(files, { views: [{ groups: [{ name: "Waiting", filters: "!done && off" }, ...groups] }] }, "", { card: APART });
   expect(own.shown()).toEqual({ Waiting: ["B"], All: ["A"], Done: [] });
+});
+
+it("shows one by one the card that comes, or comes back on its day, where nothing stood, and leaves one that stands", async () => {
+  let ahead = 0; const beats: (() => void)[] = [];
+  class Later extends Date { constructor(...given: unknown[]) { super(...(given.length === 0 ? [Date.now() + ahead] : given) as [number]); } }
+  const window = { Date: Later, setInterval: (press: () => void) => beats.push(press) }, views = [{ type: "one", groups: [{ name: "All", filters: "!done && !off" }] }];
+  const stands = (at: Awaited<ReturnType<typeof page>>) => [at.element.querySelector(".bl-sheet a-card")?.getAttribute("file"), at.element.querySelector(".bl-nothing")?.textContent];
+  const nextDay = async () => { ahead = 86_400_000; for (const beat of beats) beat(); await new Promise((done) => setTimeout(done, 700)); };
+  const files: Record<string, string> = { "a.md": card({ title: "A", until: day(1) }) };
+  const at = await page({ ...files }, { views }, "fill", { card: APART, window });
+  expect(stands(at)).toEqual([undefined, "All done"]);
+  await nextDay();
+  expect(stands(at)).toEqual(["a.md", undefined]);
+  ahead = 0; beats.length = 0;
+  const other = await page({ ...files, "b.md": card({ title: "B" }) }, { views }, "fill", { card: APART, window });
+  expect(stands(other)).toEqual(["b.md", undefined]);
+  await nextDay();
+  expect(stands(other)).toEqual(["b.md", undefined]);
+  ahead = 0;
+  const empty = await page({ "d.md": card({ title: "D", done: true }) }, { views }, "fill", { card: APART, window });
+  await empty.write({ "n.md": card({ title: "N" }) }); await new Promise((done) => setTimeout(done, 700));
+  const fresh = [...empty.element.querySelectorAll("button")].find((one) => one.textContent!.includes("new"));
+  expect([fresh?.textContent, fresh?.closest("[hidden]")]).toEqual(["Show 1 new", null]); fresh!.click(); await new Promise((done) => setTimeout(done, 20));
+  expect(stands(empty)).toEqual(["n.md", undefined]);
 });
