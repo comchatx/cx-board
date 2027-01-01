@@ -534,6 +534,14 @@ describe("looking for cards", () => {
     at.press("Escape", at.one(".bl-find")); expect([at.shown(), at.element.querySelector(".bl-find")]).toEqual([before, null]);
   });
 
+  it("finds a number, a word in a list and one in JSON kept as a line, but neither a field's name nor the file's", async () => {
+    const at = await open(), found = (words: string) => { at.type(words); return Object.values(at.shown()).flat(); };
+    await at.write({ "n.md": card({ title: "Nu", group: 73125, tags: ["violet", { deep: "amber" }], questions: JSON.stringify({ header: "Ship", options: [{ label: "By sea" }] }) }) });
+    (at.one(".bl-fresh > button") as HTMLElement).click(); at.press("/");
+    for (const words of ["73125", "violet", "amber", "by SEA"]) expect([words, found(words)]).toEqual([words, ["Nu"]]);
+    for (const words of ["options", "questions", "n.md", "mtime"]) expect([words, found(words)]).toEqual([words, []]);
+  });
+
   it("filters by the fields in which the open cards differ, by several at once, and each can be taken out again", async () => {
     const at = await open();
     expect(at.menu()).toEqual(["kind", "ask2", "tell1", "market", "US2", "Other1"]);

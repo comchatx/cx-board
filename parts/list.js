@@ -49,6 +49,12 @@
     return row;
   }
   const at = (row, path) => path.split(".").reduce((value, key) => (value !== null && typeof value === "object" && Object.hasOwn(value, key) ? value[key] : undefined), row) ?? null;
+  /** Every word and number a card's head and words hold, in lists and in JSON kept as one line too; neither the names of fields nor what is known of its file. */
+  function saidIn(value) {
+    if (typeof value === "string") { if (/^[[{]/.test(value)) { const inner = plain(value); if (typeof inner === "object") return saidIn(inner); } return [value]; }
+    if (typeof value === "number") return [String(value)];
+    return value !== null && typeof value === "object" ? Object.values(value).flatMap(saidIn) : [];
+  }
   const DAY = 86_400_000, SPAN = { h: DAY / 24, d: DAY, w: 7 * DAY };
   const CALLS = {
     contains: (value, one) => (Array.isArray(value) ? value.includes(one) : String(value ?? "").toLowerCase().includes(String(one).toLowerCase())),
@@ -354,7 +360,7 @@
       function matches(row) {
         for (const [field, some] of only) if (some.size > 0 && !some.has(at(row.stood, field))) return false;
         if (query === "") return true;
-        if (row.said?.of !== row.props) row.said = { of: row.props, words: Object.values(row.props).filter((one) => typeof one === "string").join("\n").toLowerCase() };
+        if (row.said?.of !== row.props) row.said = { of: row.props, words: [...saidIn({ ...propsOf(row), file: undefined }), ...Object.values(row.props).filter((one) => typeof one === "string" && !/^[[{]/.test(one))].join("\n").toLowerCase() };
         return query.split(/\s+/).every((one) => row.said.words.includes(one));
       }
       /** The list as it stands for other words or another filter. A card beside the list stays while one types; one by one, and for a filter, the first that is left takes its place. */
