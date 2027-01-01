@@ -19,7 +19,7 @@ A file sits in its tab's directory, named `<time>-<slug>.md`, where `<time>` is 
 Your words.
 ```
 
-A file with no title is named by its file name. The board reads a card's file up to 32 KiB (32,768 bytes); a larger one is drawn by its title alone, with 文件过大，无法显示。 / This file is too large to show. in place of its words. Your words are a few lines: the figures that matter, one reason, and where they come from. Nothing on the page marks what cannot be undone; only the file's own words say it, once, in a line of its own.
+A file with no title is named by its file name. In a tab the board draws itself, a `.md` file over 32 KiB (32,768 bytes) appears as a file row; the seller can open it by pressing its name. Your words are a few lines: the figures that matter, one reason, and where they come from. Nothing on the page marks what cannot be undone; only the file's own words say it, once, in a line of its own.
 
 A card may say how urgent it is by `level` in its front matter: `1` is 常规 / Routine, `2` 加急 / Urgent and `3` 特急 / Very urgent. A card without it is 常规 / Routine. Its row in the chat carries the level's mark.
 

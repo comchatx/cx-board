@@ -69,9 +69,9 @@ it("tells cx, one sentence each, that a board file does not hold its turn, and w
   for (const rule of ["must not", "never ", "do not", "don't"]) expect(skill.toLowerCase(), rule).not.toContain(rule);
 });
 
-it("tells cx which tabs draw a card's words as the chat does, and the size the board reads a card's file to", () => {
+it("tells cx which tabs draw a card's words as the chat does, and how to open a large Markdown file", () => {
   expect(skill).toContain("In a tab the board draws itself, your words are drawn as your answers in the chat are; a tab a plugin draws with a page of its own, such as the Inbox, draws them as that plugin's skill says.");
-  expect(skill).toContain("The board reads a card's file up to 32 KiB (32,768 bytes); a larger one is drawn by its title alone");
+  expect(skill).toContain("In a tab the board draws itself, a `.md` file over 32 KiB (32,768 bytes) appears as a file row; the seller can open it by pressing its name.");
 });
 
 it("says how a page gets its height: the frame takes the root's drawn height up to its cap, the board's height may stand under a short page, a root sized to its window reads that window, and a kept height stays until it is read again", () => {
