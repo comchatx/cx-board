@@ -34,7 +34,7 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"test/*.browser.test.ts\" && vitest run .browser.test.ts",
     "viewers": "node scripts/viewers.mjs",
     "kit": "node scripts/kit-github.mjs"
   },
