@@ -371,7 +371,9 @@
       const search = (words) => { if (words !== query) sift(() => { if (words === "") found.clear(); query = words; }); };
       const find = h("input", { class: "bl-find", type: "text", oninput: (event) => { if (!event.isComposing) search(find.value.trim().toLowerCase()); }, oncompositionend: () => search(find.value.trim().toLowerCase()), onkeydown: (event) => {
         event.stopPropagation();
-        if (event.key === "Escape") { event.preventDefault(); closeFind(); } else if (event.key === "Enter" && !event.isComposing) list.focus({ preventScroll: true });
+        // While a Chinese word is being composed its keys are the input method's: Escape drops its letters. Safari says so by 229 alone.
+        if (event.isComposing || event.keyCode === 229) return;
+        if (event.key === "Escape") { event.preventDefault(); closeFind(); } else if (event.key === "Enter") list.focus({ preventScroll: true });
       } });
       function openFind() { finding = true; draw(); find.focus(); }
       function closeFind() { finding = false; find.value = ""; search(""); draw(); list.focus({ preventScroll: true }); }
@@ -736,7 +738,7 @@
 
       // ---- The keyboard ----
       if (fills) document.addEventListener("keydown", (event) => {
-        if (alone !== undefined || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.("input, textarea, select, [contenteditable], [role=menu], [role=dialog]")) return;
+        if (alone !== undefined || event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.("input, textarea, select, [contenteditable], [role=menu], [role=dialog]")) return;
         const by = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1, ...(look() === "one" ? { ArrowRight: 1, ArrowLeft: -1 } : {}) }[event.key];
         if (by !== undefined && !(event.key.startsWith("Arrow") && event.target.closest?.("[role=tablist], [role=radiogroup]"))) { event.preventDefault(); step(by); return; }
         if (event.repeat) return;

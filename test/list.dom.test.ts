@@ -542,6 +542,16 @@ describe("looking for cards", () => {
     for (const words of ["options", "questions", "n.md", "mtime"]) expect([words, found(words)]).toEqual([words, []]);
   });
 
+  it("leaves the keys of a word still being composed to the input method", async () => {
+    const at = await open(); at.press("/"); at.type("blue"); const was = at.shown();
+    for (const key of ["Escape", "Enter"]) for (const more of [{ isComposing: true }, { keyCode: 229 }]) {
+      const event = new at.window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      for (const [name, value] of Object.entries(more)) Object.defineProperty(event, name, { value });
+      at.one(".bl-find").dispatchEvent(event as never);
+      expect([event.defaultPrevented, at.one(".bl-find").value, at.shown(), at.window.document.activeElement === (at.one(".bl-find") as unknown)]).toEqual([false, "blue", was, true]);
+    }
+  });
+
   it("filters by the fields in which the open cards differ, by several at once, and each can be taken out again", async () => {
     const at = await open();
     expect(at.menu()).toEqual(["kind", "ask2", "tell1", "market", "US2", "Other1"]);
