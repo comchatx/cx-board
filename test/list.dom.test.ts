@@ -506,3 +506,49 @@ it("shows one by one the card that comes, or comes back on its day, where nothin
   expect([fresh?.textContent, fresh?.closest("[hidden]")]).toEqual(["Show 1 new", null]); fresh!.click(); await new Promise((done) => setTimeout(done, 20));
   expect(stands(empty)).toEqual(["n.md", undefined]);
 });
+
+describe("looking for cards", () => {
+  const PICKS = CARD.replace("static props = ", 'static picks = ["kind"];\n  static props = '), old = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
+  const views = [{ groups: [{ name: "Open", filters: "!done", sort: [{ property: "title", direction: "ASC" }] }, { name: "Done", filters: "done && date(on) >= today() - '7d'", folded: true }] }, { type: "columns", groups: [{ groupBy: { property: "market" }, filters: "!done" }] }, { type: "one", groups: [{ name: "Open", filters: "!done", sort: [{ property: "title", direction: "ASC" }] }] }];
+  const files = { "a.md": card({ title: "Alpha", kind: "ask", market: "US" }, "Restock the blue mug."), "b.md": card({ title: "Beta", kind: "tell", market: "US" }, "Nothing."), "c.md": card({ title: "Gamma", kind: "ask" }, "A Blue box."), "d.md": card({ title: "Delta", done: true, on: old }, "An old blue mug.") };
+  const open = async () => {
+    const at = await page({ ...files }, { views }, "fill", { card: PICKS }), one = (words: string) => at.element.querySelector(words) as unknown as HTMLElement & { value: string };
+    const press = (key: string, on: EventTarget = at.window.document.body as unknown as EventTarget) => on.dispatchEvent(new at.window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }) as never);
+    return { ...at, one, press, type: (words: string) => { one(".bl-find").value = words; one(".bl-find").dispatchEvent(new at.window.Event("input", { bubbles: true }) as never); },
+      menu: () => { const event = new at.window.Event("beforetoggle"); Object.assign(event, { newState: "open" }); one(".bl-menu").dispatchEvent(event as never); return [...one(".bl-menu").children].map((each) => each.textContent); },
+      choose: (words: string) => ([...one(".bl-menu").querySelectorAll("button")].find((each) => each.textContent!.startsWith(words)) as HTMLElement).click(),
+      stands: () => at.element.querySelector(".bl-sheet a-card")?.getAttribute("file") };
+  };
+
+  it("finds every word in a card's words or its head, also in a finished card no group takes, and Escape gives the list back", async () => {
+    const at = await open(), before = at.shown();
+    expect(before).toEqual({ Open: ["Alpha", "Beta", "Gamma"] });
+    at.press("/"); expect(at.window.document.activeElement).toBe(at.one(".bl-find"));
+    at.type("BLUE"); expect(at.shown()).toEqual({ Open: ["Alpha", "Gamma"], "Found elsewhere": ["Delta"] });
+    at.type("mug us"); expect(at.shown()).toEqual({ Open: ["Alpha"] });
+    // The card beside the list stays while one types, and the keys lead on from it into what was found.
+    expect(at.stands()).toBe("a.md"); at.type("gamma"); expect(at.stands()).toBe("a.md");
+    expect((at.element.querySelector('.bl-key[title^="Next"]') as unknown as HTMLButtonElement).disabled).toBe(false);
+    at.press("j"); expect(at.stands()).toBe("c.md");
+    at.type("zebra"); expect([at.shown(), at.one(".bl-list .bl-nothing").textContent]).toEqual([{}, "Nothing found"]);
+    at.press("Escape", at.one(".bl-find")); expect([at.shown(), at.element.querySelector(".bl-find")]).toEqual([before, null]);
+  });
+
+  it("filters by the fields in which the open cards differ, by several at once, and each can be taken out again", async () => {
+    const at = await open();
+    expect(at.menu()).toEqual(["kind", "ask2", "tell1", "market", "US2", "Other1"]);
+    at.choose("ask"); expect([at.shown(), at.stands()]).toEqual([{ Open: ["Alpha", "Gamma"] }, "a.md"]);
+    at.choose("Other"); expect([at.shown(), at.stands()]).toEqual([{ Open: ["Gamma"] }, "c.md"]);
+    expect([...at.element.querySelectorAll(".bl-picked > button")].map((each) => each.textContent)).toEqual(["ask", "Other"]);
+    (at.one(".bl-picked > button") as HTMLElement).click(); (at.one(".bl-picked > button") as HTMLElement).click();
+    expect([at.shown(), at.element.querySelector(".bl-picked")]).toEqual([{ Open: ["Alpha", "Beta", "Gamma"] }, null]);
+  });
+
+  it("shows one by one the first that is found, and a card the board asks for whatever was looked for", async () => {
+    const at = await open();
+    at.window.localStorage.clear(); (at.element.querySelectorAll("[role=tab], [role=radio]")[2] as unknown as HTMLElement).click(); await new Promise((done) => setTimeout(done, 20));
+    at.press("/"); at.type("gamma"); expect(at.stands()).toBe("c.md");
+    at.type("zebra"); expect([at.stands(), at.one(".bl-pane .bl-nothing").textContent]).toEqual([undefined, "Nothing found"]);
+    at.type(""); expect(at.stands()).toBe("a.md");
+  });
+});

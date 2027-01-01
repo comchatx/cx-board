@@ -17,6 +17,7 @@
  *   static finished  { file, text }: the file of the tab that keeps which cards are finished, and what such a card says at the least, for its place
  *                    until it is read; they are read after the others. Without it every card is read before the list is drawn
  *   static apart     { field, group }: a group for the cards of that field, taken first and standing before those folded at the end, in every view whose own filters do not name it
+ *   static picks     the fields a person may filter by, beside those the arrangement groups by
  *   static still     the fields that move no card while the page is open, as whether it was read
  *   static names     { zh, en }, each { field: { displayName, values: { value: words } } }: what people read for a field and its values
  *   static headline(rows)  one sentence over the list; without it, how many cards there are
@@ -36,7 +37,8 @@
   const zh = () => Kit.lang === "zh", w = (en, cn) => (zh() ? cn : en), still = window.matchMedia?.("(prefers-reduced-motion: reduce)");
   const own = (given) => (given !== null && typeof given === "object" ? given[Kit.lang] ?? given.en ?? given.zh : given);
   const GLYPH = { right: ["M9.5 6l6 6l-6 6"], back: ["M14.5 6l-6 6l6 6"], up: ["M6 14.5l6-6l6 6"], down: ["M6 9.5l6 6l6-6"], fresh: ["M12 19V5.5", "M6.5 11L12 5.5l5.5 5.5"],
-    out: ["M6.5 6.5l11 11", "M17.5 6.5l-11 11"], pin: ["M9 4.5h6", "M10 4.5v5l-2.8 3.4v1.6h9.6v-1.6L14 9.5v-5", "M12 14.5V20"] };
+    out: ["M6.5 6.5l11 11", "M17.5 6.5l-11 11"], search: ["M10.5 4.5a6 6 0 1 0 0 12a6 6 0 0 0 0-12z", "M15 15l4.5 4.5"], funnel: ["M4.5 5.5h15l-5.75 7v5l-3.5 2v-7z"], tick: ["M5 12.5l4.5 4.5L19 7.5"],
+    pin: ["M9 4.5h6", "M10 4.5v5l-2.8 3.4v1.6h9.6v-1.6L14 9.5v-5", "M12 14.5V20"] };
 
   // ---- What a card says, and the statements that choose by it ----
   const plain = (said) => { try { return JSON.parse(said); } catch { return said.replace(/^'(.*)'$/s, "$1"); } };
@@ -129,6 +131,22 @@
   .bl-top { grid-area: 1 / 1; min-width: 0; padding: var(--space-6) var(--space-6) var(--space-4) var(--space-7); }
   ${LISTED}:not([fill]) .bl-top { padding: 0 0 var(--space-4); }
   .bl-headline { min-height: var(--space-8); margin: 0; font-size: var(--size-title); font-weight: var(--weight-strong); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+  .bl-crown { display: flex; align-items: center; gap: var(--space-4); min-height: var(--space-8); }
+  .bl-crown > :first-child { flex: 1; min-width: 0; }
+  .bl-tools { flex: none; display: flex; gap: var(--space-1); }
+  .bl-key[aria-pressed="true"] { background: var(--act-wash); color: var(--ink); }
+  .bl-find { box-sizing: border-box; height: var(--space-8); padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); color: var(--ink); font: inherit; }
+  .bl-find:focus { outline: 2px solid var(--act); outline-offset: -1px; }
+  .bl-picked { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+  .bl-picked > button { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--bl-key); padding: 0 var(--space-3) 0 var(--space-4); border: none; border-radius: var(--radius); background: var(--act-wash); color: var(--ink); }
+  .bl-picked .icon { width: 0.875rem; height: 0.875rem; }
+  .bl-menu { position: fixed; inset: auto; box-sizing: border-box; min-width: 12rem; max-width: 20rem; max-height: min(26rem, 70vh); margin: 0; overflow-y: auto; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-large); background: var(--raised); color: var(--ink); font-size: var(--size-small); }
+  .bl-menu > p { margin: var(--space-3) var(--space-4) var(--space-1); color: var(--quiet); font-size: var(--size-caption); }
+  .bl-menu > button { display: flex; align-items: center; gap: var(--space-4); width: 100%; min-height: var(--space-8); padding: 0 var(--space-4); border: none; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: start; }
+  .bl-menu > button:hover { background: var(--float-hover); }
+  .bl-menu .icon { flex: none; width: 1rem; height: 1rem; visibility: hidden; }
+  .bl-menu [aria-checked="true"] .icon { visibility: visible; }
+  .bl-menu .bl-n { margin-inline-start: auto; padding-inline-start: var(--space-6); }
   .bl-ways { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); }
   .bl-nav { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; margin-inline-start: calc(-1 * var(--space-4)); }
   .bl-nav > button { display: inline-flex; align-items: center; gap: var(--space-3); height: var(--bl-key); padding: 0 var(--space-4); border: none; border-radius: var(--radius); background: none; color: var(--quiet); white-space: nowrap; }
@@ -302,7 +320,7 @@
       /** The groups of a view with their cards. A card stands in the first group that takes it; one past a group's `limit` goes on to the next. */
       function placed(all = [...rows.values()]) {
         wrong.length = 0;
-        const { filters, groups: given = [] } = now(), apart = Card?.apart, adds = apart !== undefined && !new RegExp(`\\b${apart.field}\\b`).test(JSON.stringify([filters, given.map((one) => one.filters)]).replace(/'[^']*'|\\"[^"]*\\"/g, "")), groups = adds ? [apart.group, ...given] : given, every = [reads(base.filters, () => true), reads(filters, () => true)], left = new Set(all.filter((row) => every.every((test) => test(row.stood)))), out = [];
+        const { filters, groups: given = [] } = now(), apart = Card?.apart, adds = apart !== undefined && !new RegExp(`\\b${apart.field}\\b`).test(JSON.stringify([filters, given.map((one) => one.filters)]).replace(/'[^']*'|\\"[^"]*\\"/g, "")), groups = adds ? [apart.group, ...given] : given, every = [reads(base.filters, () => true), reads(filters, () => true)], left = new Set(all.filter((row) => every.every((test) => test(row.stood)) && matches(row))), out = [];
         groups.forEach((given, n) => {
           const fields = [given.groupBy?.property].flat(), group = given.groupBy === undefined ? given : { ...given, groupBy: { ...given.groupBy, property: fields.find((one) => [...left].some((row) => at(row.stood, one) !== null)) ?? fields[0] } };
           const test = reads(group.filters, () => false), mine = [...left].filter((row) => test(row.stood)).sort(orderOf(group.sort)).slice(0, group.limit);
@@ -314,6 +332,11 @@
         // A finished card whose file is still to be read counts in its group, and is no line of it yet.
         // The group of its own stands as the first of those folded at the end.
         if (adds && out[0]?.key === "0") { const one = out.shift(); let n = out.length; while (n > 0 && out[n - 1].folded === true) n -= 1; out.splice(n, 0, one); }
+        // What is looked for is found wherever it is: a card that no group of this view takes, as one finished long ago, stands at the end.
+        if (query !== "") {
+          const taken = new Set(out.flatMap((one) => one.rows)), rest = all.filter((row) => !taken.has(row) && matches(row)).sort(orderOf([{ property: "file.name", direction: "DESC" }]));
+          out.push({ key: "rest", words: w("Found elsewhere", "别处找到的"), rows: rest, count: rest.filter(live).length });
+        }
         return out.map((one) => ({ ...one, rows: one.rows.filter((row) => row.later !== true), later: one.rows.filter((row) => row.later === true) })).filter((one) => one.rows.length + one.later.length > 0);
       }
       /** The cards of a group by the values of its `groupBy`, in the order `properties` gives them, else by the value; those without one last. */
@@ -322,7 +345,50 @@
         for (const row of some) { const value = at(row.stood, property); found.set(value, [...(found.get(value) ?? []), row]); }
         return [...found].sort(([a], [b]) => (a === null || b === null ? Number(a === null) - Number(b === null) : (place(a) - place(b) || less(a, b)) * (direction === "DESC" ? -1 : 1)));
       }
-      const shut = (group) => unfolded.get(group.words) ?? group.folded === true;
+      // ---- What a person looks for. It lasts while the page is open, and is nobody else's ----
+      let finding = false, query = "";
+      const only = new Map(), found = new Map(), /** While words are looked for, a group that lies folded would hide what it has: it is open until it is folded by hand. */ folds = () => (query === "" ? unfolded : found);
+      const shut = (group) => folds().get(group.words) ?? (query === "" && group.folded === true);
+      const picks = () => [...new Set([...(Card?.picks ?? []), ...views().flatMap((one) => one.groups ?? []).flatMap((one) => one.groupBy?.property ?? [])])], filtered = () => [...only.values()].some((some) => some.size > 0);
+      /** Every word of the query, in the card's words or in any field of its head. */
+      function matches(row) {
+        for (const [field, some] of only) if (some.size > 0 && !some.has(at(row.stood, field))) return false;
+        if (query === "") return true;
+        if (row.said?.of !== row.props) row.said = { of: row.props, words: Object.values(row.props).filter((one) => typeof one === "string").join("\n").toLowerCase() };
+        return query.split(/\s+/).every((one) => row.said.words.includes(one));
+      }
+      /** The list as it stands for other words or another filter. A card beside the list stays while one types; one by one, and for a filter, the first that is left takes its place. */
+      function sift(change, turns = false) {
+        paint(() => { change(); if ((turns || look() === "one") && !over() && !order().includes(cur)) see(opens(), "auto"); }, false);
+        list.scrollTop = 0;
+      }
+      const search = (words) => { if (words !== query) sift(() => { if (words === "") found.clear(); query = words; }); };
+      const find = h("input", { class: "bl-find", type: "text", oninput: (event) => { if (!event.isComposing) search(find.value.trim().toLowerCase()); }, oncompositionend: () => search(find.value.trim().toLowerCase()), onkeydown: (event) => {
+        event.stopPropagation();
+        if (event.key === "Escape") { event.preventDefault(); closeFind(); } else if (event.key === "Enter" && !event.isComposing) list.focus({ preventScroll: true });
+      } });
+      function openFind() { finding = true; draw(); find.focus(); }
+      function closeFind() { finding = false; find.value = ""; search(""); draw(); list.focus({ preventScroll: true }); }
+      const valued = (field, value) => print(field, value) || w("Other", "其他");
+      /** The fields by which the open cards differ, each with its values and how many cards have them. */
+      const choices = () => { const open = [...rows.values()].filter((row) => live(row) && at(row.props, "done") !== true); return picks().map((field) => [field, spread({ groupBy: { property: field } }, open)]).filter(([field, some]) => some.length > 1 || only.get(field)?.size > 0); };
+      const pick = (field, value) => sift(() => { const some = only.get(field) ?? new Set(); only.set(field, some); if (!some.delete(value)) some.add(value); }, true);
+      // The browser's own popover: it lies over all, and a press beside it or Escape shuts it.
+      const menu = h("div", { class: "bl-menu", popover: "auto", role: "menu", onkeydown: (event) => {
+        const all = [...menu.querySelectorAll("button")], by = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+        if (by !== undefined) { event.preventDefault(); all[(all.indexOf(document.activeElement) + by + all.length) % all.length]?.focus(); }
+      } });
+      menu.addEventListener("beforetoggle", (event) => {
+        if (event.newState !== "open") return;
+        const from = tools.lastChild.getBoundingClientRect();
+        menu.setAttribute("aria-label", w("Filter", "筛选"));
+        menu.style.top = `${from.bottom + 4}px`; menu.style.right = `${Math.max(8, document.documentElement.clientWidth - from.right)}px`;
+        menu.replaceChildren(...choices().flatMap(([field, all]) => [h("p", {}, nameOf(field)), ...all.map(([value, some]) => {
+          const one = h("button", { type: "button", role: "menuitemcheckbox", "aria-checked": String(only.get(field)?.has(value) === true), onclick: () => { pick(field, value); one.setAttribute("aria-checked", String(only.get(field).has(value))); } }, icon(...GLYPH.tick), h("span", {}, valued(field, value)), h("span", { class: "bl-n" }, some.length));
+          return one;
+        })]));
+      });
+      if (fills) { frame.append(menu); window.addEventListener("blur", () => menu.hidePopover?.()); }
       const live = (row) => !settled.has(row.file);
       /** The cards in the order they stand, those folded away left out: what ↑, ↓ and the next one go by. */
       const inOrder = (group) => (group.type === "table" && group.groupBy !== undefined ? spread(group, group.rows).flatMap(([, some]) => some) : group.rows);
@@ -412,7 +478,7 @@
         const id = `${view}:${group.key}`, folded = shut(group);
         let part = sections.get(id);
         if (part === undefined) {
-          const fold = h("button", { type: "button", class: "bl-head", onclick: () => { unfolded.set(part.group.words, !shut(part.group)); paint(); } }, icon(...GLYPH.right), h("span", {}), h("span", { class: "bl-n" }));
+          const fold = h("button", { type: "button", class: "bl-head", onclick: () => { folds().set(part.group.words, !shut(part.group)); paint(); } }, icon(...GLYPH.right), h("span", {}), h("span", { class: "bl-n" }));
           part = h("section", { class: "bl-group" }, h("h2", {}, fold), h("div", {}));
           sections.set(id, part);
         }
@@ -428,16 +494,24 @@
         return part;
       }
       let ways, nav, counted;
+      const headline = h("h1", { class: "bl-headline" }), tools = h("div", { class: "bl-tools" }), crown = h("div", { class: "bl-crown" }), picked = h("div", { class: "bl-picked" });
       const cardsIn = (n) => w(n === 1 ? "1 card" : `${n} cards`, `${n} 条`);
       function drawTop(groups) {
         const all = [...rows.values()], words = Card?.headline?.(all.filter(live).map((row) => row.props)) ?? cardsIn(all.filter(live).length);
-        const headline = top.querySelector(".bl-headline") ?? h("h1", { class: "bl-headline" });
         if (headline.textContent !== words) headline.textContent = words;
         const said = JSON.stringify([views().map((one) => own(one.name)), view]);
         if (ways?.said !== said) { ways = h("div", {}, views().length < 2 ? [] : Kit.views({ label: w("Views", "摆法"), views: views().map((one, n) => ({ id: String(n), words: own(one.name) ?? String(n + 1) })), shown: String(view), change: (id) => { if (Number(id) !== view) { turnTo(Number(id)); } } })); ways.said = said; }
         // The way to a group is there while the list is longer than its place.
         nav = groups.length < 2 || look() !== undefined ? undefined : h("nav", { class: "bl-nav", "aria-label": w("Groups", "分组") }, groups.map((one) => h("button", { type: "button", "data-to": `${view}:${one.key}`, onclick: () => goTo(one) }, h("span", {}, one.words), h("span", { class: "bl-n" }, one.count))));
-        put(top, [headline, h("div", { class: "bl-ways" }, views().length > 1 && ways, nav)]);
+        if (fills && tools.said !== `${Kit.lang} ${finding}`) {
+          tools.said = `${Kit.lang} ${finding}`; find.placeholder = w("Search", "搜索"); find.setAttribute("aria-label", w("Search", "搜索"));
+          const funnel = key("funnel", w("Filter", "筛选")); funnel.popoverTargetElement = menu; funnel.setAttribute("aria-haspopup", "menu");
+          tools.replaceChildren(finding ? key("out", w("Close", "关闭"), closeFind) : key("search", w("Search", "搜索"), openFind, { hint: "/" }), funnel);
+        }
+        if (fills) { tools.lastChild.disabled = choices().length === 0; tools.lastChild.setAttribute("aria-pressed", String(filtered())); }
+        put(crown, [finding ? find : headline, fills && ever && tools].filter(Boolean));
+        put(picked, [...only].flatMap(([field, some]) => [...some].map((value) => h("button", { type: "button", title: w("Clear this filter", "清除筛选"), onclick: () => pick(field, value) }, valued(field, value), icon(...GLYPH.out)))));
+        put(top, [crown, h("div", { class: "bl-ways" }, views().length > 1 && ways, nav), filtered() && picked].filter(Boolean));
         if (Card?.count !== undefined && tab === undefined) {
           const count = Card.count(all.filter(live).map((row) => row.props)), said = JSON.stringify(count);
           if (counted !== said) { counted = said; void board.count(...count).catch(() => { counted = undefined; }); }
@@ -451,13 +525,13 @@
         for (const each of nav.children) { if (each.dataset.to === one?.querySelector(".bl-head").dataset.key) each.setAttribute("aria-current", "true"); else each.removeAttribute("aria-current"); };
       }
       function goTo(group) {
-        if (shut(group)) { unfolded.set(group.words, false); paint(); }
+        if (shut(group)) { folds().set(group.words, false); paint(); }
         const to = sections.get(`${view}:${group.key}`);
         if (to !== undefined) list.scrollTo({ top: to.offsetTop - list.offsetTop, behavior: still?.matches ? "auto" : "smooth" });
       }
       function draw() {
         const how = look(), groups = placed(), parts = how === "one" ? [] : groups.map(sectionOf), said = [broken, ...new Set(wrong)].filter((one) => one !== undefined);
-        if (groups.length === 0) parts.push(!ever && Card?.empty !== undefined ? Card.empty() : h("p", { class: "bl-nothing" }, w("Nothing here", "这里没有卡片")));
+        if (groups.length === 0) parts.push(!ever && Card?.empty !== undefined ? Card.empty() : h("p", { class: "bl-nothing" }, query !== "" || filtered() ? w("Nothing found", "没有找到") : w("Nothing here", "这里没有卡片")));
         if (how === undefined) delete frame.dataset.look; else frame.dataset.look = how;
         list.style.gridTemplateColumns = how === "columns" ? groups.map((one) => (shut(one) ? "2.75rem" : "minmax(17rem, 1fr)")).join(" ") : "";
         if (how === "one") put(list, []); else put(list, [...said.map((one) => h("p", { class: "bl-wrong", role: "alert" }, w(`The arrangement has a line that does not read: ${one}`, `摆法里有一条看不懂：${one}`))), ...parts]);
@@ -550,7 +624,7 @@
         coming.clear();
         const groups = placed().filter((one) => one.rows.some((row) => some.has(row))), first = groups[0] && inOrder(groups[0]).find((row) => some.has(row));
         // The key is gone with the press, so nothing new stays behind a heading.
-        for (const one of groups) if (shut(one)) unfolded.set(one.words, false);
+        for (const one of groups) if (shut(one)) folds().set(one.words, false);
         for (const row of some) lit.add(row.file);
         setTimeout(() => { for (const row of some) { lit.delete(row.file); for (const one of list.querySelectorAll(`[data-key="${CSS.escape(row.file)}"]`)) one.removeAttribute("data-new"); } }, LIT_MS);
         // One card at a time: the first new one is the card to show.
@@ -585,7 +659,7 @@
         // One by one, an empty page takes the card that came or came back: nothing else there leads to it.
         if (look() === "one" && cur === undefined) see(opens(), "auto");
         const row = rows.get(cur), all = order(groups), n = all.indexOf(cur);
-        const up = (glyph) => key(glyph, w("Previous", "上一条"), () => step(-1), { hint: "K", disabled: n <= 0 }), down = (glyph) => key(glyph, w("Next", "下一条"), () => step(1), { hint: "J", disabled: n === -1 || n >= all.length - 1 }), where = n !== -1 && h("span", {}, `${n + 1}/${all.length}`);
+        const up = (glyph) => key(glyph, w("Previous", "上一条"), () => step(-1), { hint: "K", disabled: n <= 0 }), down = (glyph) => key(glyph, w("Next", "下一条"), () => step(1), { hint: "J", disabled: n >= all.length - 1 }), where = n !== -1 && h("span", {}, `${n + 1}/${all.length}`);
         const made = row === undefined ? undefined : wholeOf(cur, row), sheet = body.firstChild;
         if (look() === "one") {
           // The line says what the number beside it says.
@@ -597,7 +671,7 @@
           const pin = key("pin", pins.includes(cur) ? w("Unpin", "取消固定") : w("Pin", "固定"), () => { if (pins.includes(cur)) out(cur); else { pins.push(cur); draw(); } }); pin.dataset.pin = ""; pin.setAttribute("aria-pressed", String(pins.includes(cur)));
           put(bar, [key("back", w("Back", "返回"), shutCard, { back: true }), up("up"), down("down"), where, tabs, h("span", { class: "bl-gap" }), row !== undefined && pin].filter(Boolean));
         }
-        if (made === undefined) { put(body, [h("div", { class: "bl-nothing" }, rows.size === 0 ? "" : look() === "one" ? w("All done", "都看完了") : w("Nothing open", "没有打开的卡片"))]); return; }
+        if (made === undefined) { put(body, [h("div", { class: "bl-nothing" }, rows.size === 0 ? "" : query !== "" || filtered() ? w("Nothing found", "没有找到") : look() === "one" ? w("All done", "都看完了") : w("Nothing open", "没有打开的卡片"))]); return; }
         if (sheet?.firstChild !== made) {
           const next = h("div", { class: "bl-sheet" }, made);
           put(body, [next]); body.scrollTop = 0;
@@ -662,6 +736,8 @@
         if (event.repeat) return;
         if (event.key === "z") { const last = [...settled].filter((one) => stateOf(one) === "undo").at(-1); if (last !== undefined) { event.preventDefault(); drawnOf(last).undo?.(); } return; }
         if (event.key === "Escape" && open && over()) { event.preventDefault(); shutCard(); return; }
+        if (event.key === "Escape" && finding) { event.preventDefault(); closeFind(); return; }
+        if (event.key === "/") { event.preventDefault(); openFind(); return; }
         // A card that lies shut behind the others takes no key: nobody sees what it would answer.
         if (over() && !open) return;
         if (cur !== undefined && !settled.has(cur) && !(/^[1-9e]$/.test(event.key) && (tooSoon(event, "turned") || returning > 0)) && wholes.get(cur)?.key?.(event.key) === true) event.preventDefault();
@@ -744,8 +820,10 @@
         const row = rows.get(wanted) ?? coming.get(wanted);
         if (row === undefined || row.later === true) return;
         wanted = undefined; coming.delete(row.file); rows.set(row.file, row);
+        // A card the board asks for stands in the list, whatever was looked for before.
+        if (!matches(row)) { only.clear(); found.clear(); query = find.value = ""; finding = false; }
         const group = placed().find((one) => one.rows.includes(row));
-        if (group !== undefined && shut(group)) unfolded.set(group.words, false);
+        if (group !== undefined && shut(group)) folds().set(group.words, false);
         if (fills) { see(row.file, "press"); paint(); } else paint();
         bringTo(list.querySelector(`[data-key="${CSS.escape(row.file)}"]`), true);
       }
