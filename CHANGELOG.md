@@ -1,5 +1,7 @@
 # Changelog
 
+- 0.9.6: the skill now tells cx that a seller can open a long Markdown report by pressing its file name on the board.
+
 - 0.9.5: in a card, a table wider than its place fades at the edge where it goes on, so a number cut off there is not read as a whole one. In a browser that does not know `animation-timeline` it looks as before.
 - 0.9.4: in a table file and a spreadsheet, a column of numbers stands at the right with its heading, as a spreadsheet's does: money, shares and counts. Words, days and order numbers stay at the left.
 - 0.9.3: a `.txt` file opens on the board. A report from Amazon, its columns set apart by tabs, is drawn as a table, as a CSV is; any other text stands line by line as written.
