@@ -64,6 +64,28 @@ A page you write on the board can place the parts of any plugin installed and sw
 
 A page you write in a folder of its own can name its plugin in its head: `<meta name="board" content="buy-box">`, written so, within the first 4 KB of `page.html`, `content` being the folder of that plugin's board. While a plugin shows a board for that folder, the page's tab stands beside it, and the tab's × puts the page away, its files kept. Without the line, or while no plugin shows one, the page is the seller's own, and the tab's × removes it, after a question.
 
+### Lists the user arranges by a sentence
+
+A tab drawn by `<cx-board-list>`, as the Inbox is, stands as `arrangement.json` in that tab's folder says. When the user asks for its cards in another order, in groups, folded away or as a table, write that file: the open page follows it within a second or two, with no reload. Write no page for it and change no card. Without the file the tab stands as its plugin has it, so removing the file goes back to that. To change one thing, read the file first and keep the rest; where there is none, begin from the arrangement the plugin's skill gives.
+
+```json
+{ "views": [ { "name": "List", "groups": [
+  { "name": "Decide first", "filters": "!done && asks", "brief": true, "sort": [{ "property": "written", "direction": "DESC" }] },
+  { "name": "Due soon", "filters": "!done && date(due) <= today() + '2d'", "focus": true, "sort": [{ "property": "due", "direction": "ASC" }] },
+  { "name": "Everything else", "filters": "!done", "groupBy": { "property": "market" }, "order": ["due"] },
+  { "name": "Done", "filters": "done", "type": "table", "order": ["title", "how", "doneAt"], "folded": true }
+] } ] }
+```
+
+- **A card stands once, in the first group that takes it.** So the groups go from the narrow to the wide, and a last group with only `"!done"` takes what the others left. Without such a group those cards are out of sight.
+- **A field is any key in a card's head,** `property` and `filters` alike, and those the plugin's skill names. A group by a field no card carries holds nothing: put that field on the cards you write from then on, and tell the user of the older ones that lack it.
+- `filters` is one statement, or `{ "and": [...] }`, `{ "or": [...] }`, `{ "not": [...] }` over several. A statement has `== != < > <= >= ! && ||`, `title.contains("…")`, `.startsWith`, `.endsWith`, `.isEmpty()`, `today()`, `now()`, `date(field)`, and `+ '2d'`, with `h`, `d` or `w`. A card without a date is in no `date(…)` comparison.
+- A group may have `groupBy`, one heading for each value; `sort`, a card without that field last; `limit`, the rest going on to the next group; `folded`; `brief`, one line a card; `focus`, set off from the rest; `"type": "table"` with its columns in `order`. On lines, `order` names the fields shown beside the title.
+- A view stands as a list. `"type": "columns"` stands its groups side by side, a folded one as a narrow strip; `"type": "one"` shows one card at a time, in the order of its groups. Several views stand over the cards by their names, and a press turns to one; the first is the one the tab opens on.
+- A `groupBy` may name several fields, `"property": ["group", "source"]`: the first that any card has is taken.
+- `"open"` on a view is the statement that says which card stands open first. `"properties": { "market": { "displayName": "Market", "values": { "us": "United States" } } }` beside `views` gives what people read for a field and its values, the headings in that order.
+- A statement that does not read is named at the top of the list, and its group stays empty. Look for the mistake in the file, not in the cards.
+
 To rearrange a plugin's own page, copy the package's page into the folder of its tab as `page.html` and change the copy. The copy is still that plugin's page: it reads the tabs and places the parts of that plugin and of those its package names, and naming any other plugin's part in it adds nothing. To go back to the plugin's own, rename that file.
 
 The page reaches the board through `window.cxBoard`, which the board defines. `cxBoard.context` is a value and `cxBoard.on` answers nothing; each other member below (`list`, `read`, `rows`, `draft`, `send`, `write`, `count`, `show`, `open`, `markdown`, `quote` and `save`) answers a Promise, which holds its answer once the board has given it:

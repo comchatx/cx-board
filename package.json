@@ -25,6 +25,7 @@
   "files": [
     "skills",
     "kit",
+    "parts",
     "viewers",
     "!viewers/src",
     "film",
@@ -51,6 +52,9 @@
       ]
     },
     "section": "extensions",
+    "parts": {
+      "cx-board-list": "parts/list.js"
+    },
     "order": 110,
     "film": {
       "page": "film/index.html"
