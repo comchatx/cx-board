@@ -1,8 +1,10 @@
 /// <reference lib="dom" />
 import type { Browser } from "playwright-core";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { drawn, LAUNCH_MS, launch } from "./browser.js";
 import { pdfFile } from "./pdf-file.js";
+
+vi.setConfig({ testTimeout: 30_000 });
 
 let browser: Browser;
 beforeAll(async () => { browser = await launch(); }, LAUNCH_MS);

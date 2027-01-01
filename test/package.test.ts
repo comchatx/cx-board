@@ -33,13 +33,13 @@ it("the pinned pi lists the package's skills as its manifest names them, with no
   for (const skill of skills) expect(skill.description.trim(), skill.name).not.toBe("");
 });
 
-it("ships its skills, the page's elements, its viewers, its film, its README in English and in Chinese and its license, and nothing else", () => {
+it("ships its skills, the page's elements and parts, its viewers, its film, its README in English and in Chinese and its license, and nothing else", () => {
   // npm 12 keys its answer by the package's name; earlier ones answer a list.
   const answer = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: ROOT, encoding: "utf8" })) as { files: { path: string }[] }[] | Record<string, { files: { path: string }[] }>;
   const packed = Array.isArray(answer) ? answer : Object.values(answer);
   const skills = walk(join(ROOT, "skills")).map((path) => relative(ROOT, path));
-  expect(packed[0]!.files.map((file) => file.path).sort()).toEqual(["LICENSE", "README.md", "README.zh-CN.md", "package.json", "prompts/competitor-board.md", "prompts/tab-per-market.md", "prompts/weekly-table.md", "kit/kit.css", "kit/kit.js", "kit/theme.json", "kit/licences/github-markdown-css.txt", "viewers/markdown.html", "viewers/picture.html", "viewers/table.html", "viewers/word.html", "viewers/sheet.html", "viewers/pdf.html", "viewers/licences/mammoth.txt", "viewers/licences/sheetjs.txt", "viewers/licences/pdfjs-dist.txt", "viewers/licences/pdfjs-dist-cmaps.txt", "film/index.html", ...skills].sort());
-  expect(manifest.files).toEqual(["skills", "kit", "viewers", "!viewers/src", "film", "prompts", "README.zh-CN.md"]);
+  expect(packed[0]!.files.map((file) => file.path).sort()).toEqual(["LICENSE", "README.md", "README.zh-CN.md", "package.json", "prompts/competitor-board.md", "prompts/tab-per-market.md", "prompts/weekly-table.md", "kit/kit.css", "kit/kit.js", "parts/list.js", "kit/theme.json", "kit/licences/github-markdown-css.txt", "viewers/markdown.html", "viewers/picture.html", "viewers/table.html", "viewers/word.html", "viewers/sheet.html", "viewers/pdf.html", "viewers/licences/mammoth.txt", "viewers/licences/sheetjs.txt", "viewers/licences/pdfjs-dist.txt", "viewers/licences/pdfjs-dist-cmaps.txt", "film/index.html", ...skills].sort());
+  expect(manifest.files).toEqual(["skills", "kit", "parts", "viewers", "!viewers/src", "film", "prompts", "README.zh-CN.md"]);
 });
 
 it("declares its film, the one page the feature card frames, at most 1 MiB, loading nothing", () => {
