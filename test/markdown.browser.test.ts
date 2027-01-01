@@ -89,3 +89,22 @@ it("leaves a fenced block on a waiting card as it was: its code keeps the block'
     await page.close();
   }
 });
+
+it("fades a table at the edge it goes on past, also where a page stills its motion, and one that fits at none", async () => {
+  const row = (cells: number) => `<table tabindex="0"><tbody><tr>${"<td>3,500&nbsp;units&nbsp;sold</td>".repeat(cells)}</tr></tbody></table>`;
+  for (const words of ["markdown", "markdown-body"]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 600 }, reducedMotion: "reduce" });
+    await page.setContent(`<!doctype html><html data-theme="light"><head><style>${VALUES}</style><style>${read("kit/kit.css")}</style><style>@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style></head><body class="kit"><div class="${words}">${row(8)}${row(1)}</div></body></html>`);
+    // Which edges fade: where the drawn mask lets nothing through at its end.
+    const edges = async (at: number) => page.evaluate(async (at) => {
+      const table = document.querySelector("table")!; table.scrollLeft = at * (table.scrollWidth - table.clientWidth);
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return getComputedStyle(table).maskImage;
+    }, at);
+    expect(await edges(0)).toMatch(/^linear-gradient\(to right, rgb\(0, 0, 0\) calc\(100% - 24px\), rgba\(0, 0, 0, 0\)\)$/);
+    expect(await edges(0.5)).toMatch(/^linear-gradient\(to right, rgba\(0, 0, 0, 0\), rgb\(0, 0, 0\) 24px, rgb\(0, 0, 0\) calc\(100% - 24px\), rgba\(0, 0, 0, 0\)\)$/);
+    expect(await edges(1)).toMatch(/^linear-gradient\(to left, rgb\(0, 0, 0\) calc\(100% - 24px\), rgba\(0, 0, 0, 0\)\)$/);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelectorAll("table")[1]!).maskImage)).toBe("none");
+    await page.close();
+  }
+});

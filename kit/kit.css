@@ -258,6 +258,18 @@ body.kit { margin: 0; }
 :where(.kit) .markdown-body .highlight pre:has(+.zeroclipboard-container) { min-height: 52px; }
 /* ---- End of GitHub's Markdown rules ---- */
 
+/* A page's table fades at an edge it goes on past, as the app's own does (`app.css`), over striped rows too, since it is the table that fades and not its ground.
+   It moves nothing: it stands where a page stills its motion for a person who asks for that, which the two `!important` are for. */
+@supports (animation-timeline: scroll()) {
+  :where(.kit) :is(.markdown, .markdown-body) table { animation: kit-table-cut linear both !important; animation-timeline: scroll(self inline) !important; }
+  @keyframes kit-table-cut {
+    from { mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
+    1%, 99% { mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); }
+    to { mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); }
+  }
+}
+:where(.kit) :is(.markdown, .markdown-body) table:focus-visible { outline-offset: -2px; }
+
 /* 1. The ground: GitHub draws its own white (dark: #0d1117) under the words and under a table's rows; the board's ground shows
       through. A table's even rows keep GitHub's band. */
 :where(.kit) .markdown-body, :where(.kit) .markdown-body table tr { background-color: transparent; }
